@@ -1,0 +1,144 @@
+/* =====================================================================
+   ClubHub · base.css
+   Rôle : polices, couleurs (charte graphique), mode sombre, remise à zéro
+   et typographie. Toutes les couleurs du site viennent d'ici : pour
+   changer la charte, on modifie uniquement les variables ci-dessous.
+   La même palette est décrite dans docs/CHARTE-GRAPHIQUE.md pour le
+   PowerPoint de la soutenance.
+   ===================================================================== */
+
+/* ---------- Police Poppins rangée dans le projet (marche sans internet) ---------- */
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/poppins-400.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/poppins-500.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/poppins-600.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/poppins-700.woff2") format("woff2"); }
+
+/* ---------- Charte graphique : mode clair (par défaut) ---------- */
+:root {
+  /* Couleurs de marque */
+  --navy: #14213D;            /* Bleu nuit : menu, en-têtes, titres du PowerPoint */
+  --navy-2: #1E2F57;          /* Bleu nuit plus clair : survol dans le menu */
+  --primary: #2B4C9B;         /* Bleu roi : boutons principaux, liens */
+  --primary-hover: #213C7E;   /* Bleu roi foncé : survol des boutons */
+  --primary-soft: #E8EEFA;    /* Bleu très pâle : fonds légers */
+  --on-primary: #FFFFFF;      /* Texte posé sur le bleu roi */
+  --accent: #FCA311;          /* Orange doré : appel à l'action, mises en avant */
+  --accent-hover: #E8920A;    /* Orange doré foncé : survol */
+  --accent-soft: #FFF3DC;     /* Orange très pâle : fonds légers */
+  --on-accent: #14213D;       /* Texte posé sur l'orange (bleu nuit, bien lisible) */
+
+  /* Couleurs d'état : fond pâle + texte foncé (contraste vérifié, minimum 4,5:1) */
+  --success: #1A7F5A;  --success-ink: #146B4B;  --success-soft: #E3F4EC;
+  --warning: #B7791F;  --warning-ink: #8F5300;  --warning-soft: #FDF0D9;
+  --danger:  #C0392B;  --danger-ink:  #A93226;  --danger-soft:  #FBE9E7;
+  --info:    #2B4C9B;  --info-ink:    #2B4C9B;  --info-soft:    #E8EEFA;
+
+  /* Neutres */
+  --bg: #F4F6FA;              /* Fond de page */
+  --surface: #FFFFFF;         /* Cartes, formulaires */
+  --surface-2: #EEF1F7;       /* Zones secondaires, survols */
+  --ink: #1B2437;             /* Texte principal */
+  --muted: #5A6478;           /* Texte secondaire (contraste 6:1 sur blanc) */
+  --line: #E1E5EE;            /* Bordures légères */
+  --line-strong: #CBD2DF;     /* Bordures des champs */
+
+  /* Graphiques (palette vérifiée pour les daltoniens) */
+  --chart-1: #2B4C9B;         /* Série 1 : recettes */
+  --chart-2: #C97200;         /* Série 2 : dépenses */
+  --chart-grid: #E1E5EE;
+
+  /* Focus clavier très visible (orange) */
+  --focus: #FCA311;
+
+  /* Formes et ombres */
+  --radius-s: 8px;
+  --radius: 12px;
+  --radius-l: 18px;
+  --shadow-1: 0 1px 2px rgba(20, 33, 61, .06), 0 1px 3px rgba(20, 33, 61, .08);
+  --shadow-2: 0 10px 30px rgba(20, 33, 61, .14);
+
+  /* Typographie et dimensions */
+  --font: "Poppins", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --topbar-h: 64px;
+  --bottomnav-h: 64px;
+  --sidebar-w: 264px;
+
+  color-scheme: light;
+}
+
+/* ---------- Mode sombre : mêmes rôles, teintes choisies pour fond foncé ---------- */
+:root[data-theme="dark"] {
+  --navy: #0E1730;
+  --navy-2: #1A2750;
+  --primary: #7EA2FF;
+  --primary-hover: #9AB6FF;
+  --primary-soft: #1C2A4F;
+  --on-primary: #0B1222;
+  --accent: #FCA311;
+  --accent-hover: #FDB443;
+  --accent-soft: #3A2C10;
+  --on-accent: #14213D;
+
+  --success: #3FBF8C;  --success-ink: #5ED3A3;  --success-soft: #12352A;
+  --warning: #E2A33B;  --warning-ink: #F2B84B;  --warning-soft: #3A2C10;
+  --danger:  #F08075;  --danger-ink:  #F59A90;  --danger-soft:  #3D1B1B;
+  --info:    #7EA2FF;  --info-ink:    #9AB6FF;  --info-soft:    #1C2A4F;
+
+  --bg: #0B1222;
+  --surface: #131C31;
+  --surface-2: #1A2540;
+  --ink: #E8ECF5;
+  --muted: #A3ADC4;
+  --line: #253150;
+  --line-strong: #34426A;
+
+  --chart-1: #6F8FEA;
+  --chart-2: #D08420;
+  --chart-grid: #253150;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-2: 0 12px 34px rgba(0, 0, 0, .55);
+
+  color-scheme: dark;
+}
+
+/* ---------- Remise à zéro ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.25; font-weight: 700; color: var(--ink); }
+h1 { font-size: clamp(26px, 4vw, 40px); }
+h2 { font-size: clamp(21px, 2.6vw, 28px); }
+h3 { font-size: 17px; font-weight: 600; }
+h4 { font-size: 15px; font-weight: 600; }
+p { margin: 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; }
+
+/* Focus clavier visible partout (accessibilité) */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+/* Icônes SVG (dessinées au trait) */
+.ico { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ico-sm { width: 16px; height: 16px; }
+.ico-lg { width: 26px; height: 26px; }
+
+/* Respect du réglage « réduire les animations » du téléphone */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

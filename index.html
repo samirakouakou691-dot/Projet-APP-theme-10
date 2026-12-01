@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Sécurité : seuls les fichiers du site sont autorisés (aucun script ni style dans le HTML).
+       Quand l'adresse du backend sera connue, l'ajouter dans connect-src. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="description" content="ClubHub : la plateforme de gestion de votre association étudiante. Adhésions, cotisations Mobile Money, activités, réunions et communication.">
+  <meta name="theme-color" content="#14213D">
+  <title>ClubHub · Gestion d’association</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/print.css">
+  <script src="assets/js/core/theme-init.js"></script>
+</head>
+<body id="site-public">
+  <a class="sr-only" href="#contenu">Aller au contenu</a>
+
+  <!-- En-tête du site public -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#/accueil" aria-label="Accueil"><span class="brand-mark"></span><span class="brand-name" data-param="nom">ClubHub</span></a>
+      <nav class="site-nav" id="site-nav" aria-label="Menu du site">
+        <a href="#/accueil" data-nav="accueil">Accueil</a>
+        <a href="#/activites" data-nav="activites">Activités</a>
+        <a href="#/actualites" data-nav="actualites">Actualités</a>
+        <a href="#/adherer" data-nav="adherer">Adhérer</a>
+        <a href="#/contact" data-nav="contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost btn-icon" data-ui="theme"></button>
+        <a class="btn btn-primary" id="btn-espace" href="#/connexion"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="btn-connexion-text">Connexion</span></a>
+        <button type="button" class="btn btn-ghost btn-icon nav-toggle" id="nav-toggle" aria-label="Ouvrir le menu" aria-controls="site-nav" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu de la page (rempli par le JavaScript) -->
+  <main id="contenu" tabindex="-1"><div class="loading"><div class="spinner"></div></div></main>
+
+  <!-- Pied de page -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="stack-s">
+          <a class="brand" href="#/accueil"><span class="brand-mark"></span><span class="brand-name" data-param="nom">ClubHub</span></a>
+          <p data-param="mission"></p>
+        </div>
+        <div>
+          <h4>Liens utiles</h4>
+          <ul class="footer-links">
+            <li><a href="#/activites">Activités</a></li>
+            <li><a href="#/actualites">Actualités</a></li>
+            <li><a href="#/adherer">Adhérer</a></li>
+            <li><a href="#/verifier">Vérifier une carte de membre</a></li>
+            <li><a href="#/connexion">Espace membre</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul class="footer-links">
+            <li><a data-param="email" href="#/contact"></a></li>
+            <li><a data-param="telephone" href="#/contact"></a></li>
+            <li><span data-param="adresse"></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-param="annee"></span> <span data-param="nom">ClubHub</span>. Tous droits réservés.</span>
+        <span>Plateforme de gestion d’association</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts : l'ordre compte (configuration, outils, données, pages) -->
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/core/constantes.js"></script>
+  <script src="assets/js/core/utils.js"></script>
+  <script src="assets/js/core/icons.js"></script>
+  <script src="assets/js/core/ui.js"></script>
+  <script src="assets/js/core/session.js"></script>
+  <script src="assets/js/core/router.js"></script>
+  <script src="assets/js/vendor/qrcode.min.js"></script>
+  <script src="assets/js/api/api.js"></script>
+  <script src="assets/js/api/mock-data.js"></script>
+  <script src="assets/js/api/mock-server.js"></script>
+  <script src="assets/js/pages/public.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Dépendances et résultats des tests (se régénèrent)
+node_modules/
+tests/node_modules/
+tests/captures/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Journaux et secrets éventuels
+*.log
+.env

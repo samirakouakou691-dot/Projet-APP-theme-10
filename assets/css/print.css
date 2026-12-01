@@ -1,0 +1,22 @@
+/* =====================================================================
+   ClubHub · print.css
+   Rôle : impression et « Enregistrer en PDF » du navigateur.
+   Le JavaScript (CH.ui.imprimer) ajoute la classe .print-target sur la
+   zone à imprimer (reçu, carte de membre, liste, bilan) : seule cette
+   zone apparaît sur la feuille.
+   ===================================================================== */
+@media print {
+  @page { margin: 14mm; }
+  :root { color-scheme: light; }
+  body { background: #fff !important; color: #000; font-size: 12pt; }
+  body.printing * { visibility: hidden; }
+  body.printing .print-target, body.printing .print-target * { visibility: visible; }
+  body.printing .print-target { position: absolute; left: 0; top: 0; width: 100%; }
+  .no-print, .no-print * { display: none !important; }
+  .modal-overlay { position: static; background: none; }
+  .modal { box-shadow: none; max-height: none; }
+  .card, .stat, .table-wrap { box-shadow: none; break-inside: avoid; }
+  /* Garder les couleurs de la carte de membre et du reçu */
+  .member-card, .receipt-head, .date-block span, .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: #000; text-decoration: none; }
+}
