@@ -1,5 +1,5 @@
 /* =====================================================================
-   ClubHub · session.js
+   Le Grin · session.js
    Rôle : garder la session de l'utilisateur connecté (jeton + profil)
    et protéger les espaces privés.
    - « Se souvenir de moi » coché : localStorage (reste après fermeture)
@@ -7,11 +7,11 @@
    Le jeton est envoyé au backend dans l'en-tête
    « Authorization: Bearer <jeton> » (voir api.js).
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
-CH.session = (function () {
+LG.session = (function () {
   'use strict';
-  var CLE = 'clubhub_session';
+  var CLE = 'legrin_session';
 
   function lire() {
     try {
@@ -52,7 +52,7 @@ CH.session = (function () {
     if (!jeton()) { versConnexion(); return null; }
     var u;
     try {
-      u = await CH.api.auth.moi();
+      u = await LG.api.auth.moi();
       majUtilisateur(u);
     } catch (err) {
       if (err && err.statut === 401) { effacer(); versConnexion(); return null; }
@@ -69,7 +69,7 @@ CH.session = (function () {
   }
 
   async function deconnecter() {
-    try { await CH.api.auth.deconnexion(); } catch (e) { /* on déconnecte quand même */ }
+    try { await LG.api.auth.deconnexion(); } catch (e) { /* on déconnecte quand même */ }
     effacer();
     location.replace('index.html#/connexion');
   }

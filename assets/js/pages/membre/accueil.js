@@ -1,21 +1,21 @@
 /* =====================================================================
-   ClubHub · Espace membre · Accueil (tableau de bord du membre)
+   Le Grin · Espace membre · Accueil (tableau de bord du membre)
    Affiche : salutation, alertes (retards, sondage), chiffres clés,
    prochaines activités, état des cotisations, annonces, notifications.
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.membre = CH.pages.membre || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.membre = LG.pages.membre || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
 
-  CH.pages.membre.accueil = {
+  LG.pages.membre.accueil = {
     titre: 'Accueil',
     rendu: async function () {
-      var moi = CH.session.utilisateur();
-      var r = await Promise.all([CH.api.moi.cotisations(), CH.api.activites.liste({ periode: 'a_venir' }), CH.api.notifications.liste(), CH.api.annonces.liste(), CH.api.sondages.liste()]);
+      var moi = LG.session.utilisateur();
+      var r = await Promise.all([LG.api.moi.cotisations(), LG.api.activites.liste({ periode: 'a_venir' }), LG.api.notifications.liste(), LG.api.annonces.liste(), LG.api.sondages.liste()]);
       var cots = r[0], acts = r[1], notifs = r[2], annonces = r[3], sondages = r[4];
       var reste = cots.reduce(function (t, c) { return t + c.reste; }, 0);
       var retards = cots.filter(function (c) { return c.etat === 'en_retard'; });
@@ -35,7 +35,7 @@ CH.pages.membre = CH.pages.membre || {};
       });
 
       var listeActs = mesActs.length ? '<div class="list">' + mesActs.slice(0, 3).map(function (a) {
-        var rep = a.mon_inscription.reponse ? CH.constantes.REPONSES[a.mon_inscription.reponse].court : 'Réponse attendue';
+        var rep = a.mon_inscription.reponse ? LG.constantes.REPONSES[a.mon_inscription.reponse].court : 'Réponse attendue';
         return '<div class="list-item">' + ui.dateBloc(a.date) + '<div class="list-main"><div class="list-title">' + esc(a.titre) + '</div><div class="list-sub">' + esc(a.lieu) + (a.heure ? ' · ' + esc(u.formatHeure(a.heure)) : '') + '</div></div>' +
           ui.badge(rep, a.mon_inscription.reponse === 'oui' ? 'success' : a.mon_inscription.reponse === 'non' ? 'danger' : 'warning') + '</div>';
       }).join('') + '</div>' : ui.vide('Vous n’êtes inscrit(e) à aucune activité à venir.', 'calendrier', '<a class="btn btn-outline btn-sm" href="#/activites">Voir le programme</a>');
@@ -44,13 +44,13 @@ CH.pages.membre = CH.pages.membre || {};
         return { libelle: c.libelle, valeur: c.paye, total: c.montant, ton: c.etat === 'paye' ? 'success' : c.etat === 'en_retard' ? 'danger' : 'accent', texte: c.etat === 'paye' ? 'Payée' : 'Reste ' + u.formatMontant(c.reste) };
       })) : ui.vide('Aucune cotisation pour le moment.', 'portefeuille');
 
-      return CH.commun.bandeauDemo() +
+      return LG.commun.bandeauDemo() +
         '<section class="hero-card"><div class="row">' + ui.avatar(moi, 'lg') + '<div><h2>Bonjour, ' + esc(moi.prenoms || moi.nom) + ' 👋</h2>' +
           '<p class="mt-1">Membre depuis le ' + esc(u.formatDate(moi.date_adhesion)) + ' · N° ' + esc(moi.numero || '') + ' · ' + esc(moi.poste || 'Membre') + '</p></div></div>' +
           '<a class="btn btn-light" href="#/profil?onglet=carte">' + ic('carte') + 'Ma carte de membre</a></section>' +
         alertes +
         '<div class="stats">' +
-          ui.stat({ libelle: 'Mon statut', valeur: CH.constantes.STATUTS[moi.statut].libelle, icone: 'valideRond', ton: 'success', texte: true, sous: 'Année ' + ((CH.parametres || {}).annee || '') }) +
+          ui.stat({ libelle: 'Mon statut', valeur: LG.constantes.STATUTS[moi.statut].libelle, icone: 'valideRond', ton: 'success', texte: true, sous: 'Année ' + ((LG.parametres || {}).annee || '') }) +
           ui.stat({ libelle: 'Reste à payer', valeur: u.formatMontant(reste), icone: 'portefeuille', ton: reste ? (retards.length ? 'danger' : 'accent') : 'success', texte: true, sous: reste ? u.pluriel(cots.filter(function (c) { return c.reste; }).length, 'cotisation') + ' à régler' : 'Tout est réglé, merci !' }) +
           ui.stat({ libelle: 'Ma prochaine activité', valeur: prochaine ? prochaine.titre : 'Aucune', icone: 'calendrier', ton: 'primary', texte: true, sous: prochaine ? u.formatDate(prochaine.date, 'moyen') : '' }) +
           ui.stat({ libelle: 'Notifications non lues', valeur: nonLues.length, icone: 'cloche', ton: nonLues.length ? 'warning' : 'neutral' }) +

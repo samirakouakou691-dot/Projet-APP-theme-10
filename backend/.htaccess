@@ -1,0 +1,3 @@
+# Le Grin · le code du backend, la base et les sauvegardes ne sont JAMAIS
+# accessibles depuis un navigateur. Seul le dossier api/ est public.
+Require all denied

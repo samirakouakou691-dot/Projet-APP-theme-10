@@ -1,28 +1,28 @@
 /* =====================================================================
-   ClubHub · mock-data.js
+   Le Grin · mock-data.js
    Rôle : données FICTIVES de démonstration, utilisées seulement en mode
    'mock'. Toutes les dates sont calculées à partir du jour où la démo
    est lancée : les activités « à venir » le restent toujours.
    La structure de chaque objet correspond aux tables attendues côté
    backend (voir docs/API.md, section « Modèle de données »).
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
-CH.mockDonnees = (function () {
+LG.mockDonnees = (function () {
   'use strict';
   var VERSION = 3;
 
   function creer() {
-    var u = CH.u;
+    var u = LG.u;
     var T = u.aujourdhui();
     var J = function (n) { return u.ajouterJours(T, n); };                 // date relative : J(-5) = il y a 5 jours
     var DT = function (n, h) { return J(n) + 'T' + (h || '10:00') + ':00'; }; // date + heure relative
 
     /* ---------- Paramètres de l'association ---------- */
     var parametres = {
-      nom: 'ClubHub', sigle: 'CH', slogan: 'Ensemble, on va plus loin',
+      nom: 'Le Grin', sigle: 'LG', slogan: 'On est ensemble',
       mission: 'Rassembler les étudiants autour d’activités culturelles, sportives et solidaires, encourager l’entraide et préparer chacun à s’engager dans la vie associative.',
-      devise: 'FCFA', annee: '2026-2027', email: 'contact@clubhub.ci', telephone: '+225 07 00 00 00 00',
+      devise: 'FCFA', annee: '2026-2027', email: 'contact@legrin.ci', telephone: '+225 07 00 00 00 00',
       adresse: 'Campus universitaire, Yamoussoukro, Côte d’Ivoire', date_creation: '2021-10-01', logo: null
     };
 

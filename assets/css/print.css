@@ -1,7 +1,7 @@
 /* =====================================================================
-   ClubHub · print.css
+   Le Grin · print.css
    Rôle : impression et « Enregistrer en PDF » du navigateur.
-   Le JavaScript (CH.ui.imprimer) ajoute la classe .print-target sur la
+   Le JavaScript (LG.ui.imprimer) ajoute la classe .print-target sur la
    zone à imprimer (reçu, carte de membre, liste, bilan) : seule cette
    zone apparaît sur la feuille.
    ===================================================================== */

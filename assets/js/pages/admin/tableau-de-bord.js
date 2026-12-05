@@ -1,24 +1,24 @@
 /* =====================================================================
-   ClubHub · Administration · Tableau de bord
+   Le Grin · Administration · Tableau de bord
    Vue d'ensemble adaptée aux droits de la personne connectée :
    alertes à traiter, chiffres clés, recettes/dépenses sur 6 mois,
    présences, prochaines activités, derniers paiements, journal.
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.admin = CH.pages.admin || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.admin = LG.pages.admin || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
-  var a = function (p) { return CH.session.a(p); };
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
+  var a = function (p) { return LG.session.a(p); };
 
-  CH.pages.admin['tableau-de-bord'] = {
+  LG.pages.admin['tableau-de-bord'] = {
     titre: 'Tableau de bord',
     rendu: async function () {
-      var moi = CH.session.utilisateur();
-      var d = await CH.api.admin.tableauDeBord();
-      var p = CH.parametres || {};
+      var moi = LG.session.utilisateur();
+      var d = await LG.api.admin.tableauDeBord();
+      var p = LG.parametres || {};
 
       // Alertes : ce qui attend une action
       var alertes = '';
@@ -72,8 +72,8 @@ CH.pages.admin = CH.pages.admin || {};
         }).join('') + '</div>', { icone: 'historique', actions: '<a class="btn btn-ghost btn-sm" href="#/administration?onglet=journal">Journal</a>' }));
       }
 
-      return CH.commun.bandeauDemo() +
-        '<section class="hero-card"><div><h2>Bonjour, ' + esc(moi.prenoms || moi.nom) + '</h2><p class="mt-1">Vue d’ensemble de ' + esc(p.nom || '') + ' · année ' + esc(p.annee || '') + '</p></div>' +
+      return LG.commun.bandeauDemo() +
+        '<section class="hero-card"><div><h2>Bonjour, ' + esc(moi.prenoms || moi.nom) + '</h2><p class="mt-1">Vue d’ensemble ' + esc(u.prepNom('de', p.nom || 'l’association').join('')) + ' · année ' + esc(p.annee || '') + '</p></div>' +
         (raccourcis ? '<div class="row">' + raccourcis + '</div>' : '') + '</section>' +
         alertes + '<div class="stats">' + stats.join('') + '</div><div class="grid-2">' + cartes.join('') + '</div>';
     }

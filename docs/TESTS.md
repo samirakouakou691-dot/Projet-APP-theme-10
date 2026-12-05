@@ -1,6 +1,22 @@
-# Tests du frontend ClubHub
+# Tests du Grin
 
-## Résultats du 1er décembre 2026
+## Résultats du 5 décembre 2026 : backend PHP + MySQL
+
+Tests lancés avec la vraie base MySQL 8.4 (WampServer) et le serveur PHP 8.3, le site étant réglé en `apiMode: 'http'`.
+
+| Test | Ce qui est vérifié | Résultat |
+|---|---|---|
+| `node tests/api.js` | Toutes les routes de `docs/API.md` appelées sans compte puis avec 7 comptes (membre simple, trésorière, secrétaire, chargée de communication, présidente, administrateur, membre ajouté pendant le test) : calculs des cotisations, droits, erreurs par champ, verrouillage, fichiers, sauvegardes, garde-fous | **188 / 188** |
+| `node tests/toutes-pages.js` | Les 49 pages sur 4 tailles d'écran, avec les données venant de MySQL | **196 pages, aucun problème** |
+| `node tests/scenarios.js` | Les 30 scénarios de bout en bout ci-dessous (S1 à S13), rejoués sur la vraie base | **30 / 30** |
+
+Quelques exemples de ce que vérifie `api.js` : un membre ne peut pas ouvrir une route du bureau (403) ; la trésorière ne peut pas encaisser plus que le reste dû ; un paiement daté dans le futur est refusé ; le dernier administrateur ne peut pas être suspendu ni perdre son droit ; un lien « mot de passe oublié » ne sert qu'une fois ; une fausse image est refusée ; les fichiers du dossier `backend/` sont introuvables depuis le navigateur.
+
+> Les scénarios affichent 7 lignes « Failed to load resource : 401 / 429 » : ce sont les 6 mauvais mots de passe volontaires du scénario S1 puis le verrouillage. Ce ne sont pas des erreurs JavaScript.
+
+Non testé automatiquement : l'hébergement avec Apache (fichiers `.htaccess`) ; seul le serveur intégré de PHP (`lancer-site.bat`) a été essayé.
+
+## Résultats du 1er décembre 2026 : frontend avec le faux serveur
 
 Tests automatisés lancés dans le navigateur Edge, en simulant de vrais écrans (taille, écran tactile).
 
@@ -34,12 +50,15 @@ Vérifié aussi : ouverture par double-clic sur `index.html` (adresse `file://`)
 
 ## Relancer les tests
 
-1. Double-cliquer sur `lancer-site.bat` (serveur sur le port 8080).
+**Attention : chaque test réinstalle la base `legrin` (données de démonstration).** Ne pas les lancer sur une base qui contient de vraies données.
+
+1. Démarrer WampServer (icône verte), puis double-cliquer sur `lancer-site.bat` (serveur sur le port 8080).
 2. Dans un terminal :
    ```
    cd tests
-   npm install
-   npm test
+   npm install      (une seule fois)
+   npm run api      (test de l'API, sans navigateur)
+   npm test         (toutes les pages, puis les scénarios)
    ```
    Les captures d'écran sont rangées dans `tests/captures/`.
 3. Pour Chrome au lieu d'Edge : définir la variable `NAVIGATEUR` avec le chemin de `chrome.exe`.

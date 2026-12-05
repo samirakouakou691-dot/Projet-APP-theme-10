@@ -1,12 +1,12 @@
 /* =====================================================================
-   ClubHub · constantes.js
+   Le Grin · constantes.js
    Rôle : listes fixes partagées par tout le site (postes, droits,
    statuts, modes de paiement...). Le backend doit utiliser les MÊMES
    valeurs (identifiants en minuscules sans accents).
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
-CH.constantes = {
+LG.constantes = {
   /* Postes du bureau (libellés inclusifs) */
   POSTES: ['Président(e)', 'Vice-président(e)', 'Secrétaire général(e)', 'Trésorier(ère)', 'Chargé(e) de communication', 'Membre'],
 

@@ -1,18 +1,18 @@
 /* =====================================================================
-   ClubHub · Administration · Membres
+   Le Grin · Administration · Membres
    Onglets : Membres (recherche, filtres, fiche, export), Demandes
    d'adhésion (valider / refuser), Groupes et commissions.
    La fiche d'un membre permet : coordonnées, poste, groupes, droits
    d'accès au bureau (proposés selon le poste), statut, suppression.
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.admin = CH.pages.admin || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.admin = LG.pages.admin || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
-  var C = CH.constantes;
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
+  var C = LG.constantes;
   var etat = { q: '', statut: '', groupe: '' };
   var cache = { membres: [], groupes: [] };
 
@@ -30,7 +30,7 @@ CH.pages.admin = CH.pages.admin || {};
     ], liste, 'Aucun membre ne correspond à ces critères.');
   }
   async function majListe() {
-    cache.membres = await CH.api.membres.liste({ q: etat.q, statut: etat.statut, groupe: etat.groupe });
+    cache.membres = await LG.api.membres.liste({ q: etat.q, statut: etat.statut, groupe: etat.groupe });
     var zone = u.$('#liste-membres');
     if (zone) { zone.innerHTML = tableMembres(cache.membres); u.$('#nb-membres').textContent = u.pluriel(cache.membres.length, 'membre'); }
   }
@@ -43,14 +43,14 @@ CH.pages.admin = CH.pages.admin || {};
       ui.champ({ nom: 'prenoms', label: 'Prénoms', valeur: m.prenoms, requis: true }) +
       ui.champ({ nom: 'email', type: 'email', label: 'E-mail', valeur: m.email, requis: true }) +
       ui.champ({ nom: 'telephone', type: 'tel', label: 'Téléphone', valeur: m.telephone, requis: true, attrs: 'inputmode="tel"' }) +
-      ui.champ({ type: 'select', nom: 'poste', label: 'Poste', valeur: m.poste || 'Membre', options: C.POSTES, aide: CH.session.a('administration') ? 'Les droits du bureau sont proposés selon le poste.' : '' }) +
+      ui.champ({ type: 'select', nom: 'poste', label: 'Poste', valeur: m.poste || 'Membre', options: C.POSTES, aide: LG.session.a('administration') ? 'Les droits du bureau sont proposés selon le poste.' : '' }) +
       '</div>' +
       (cache.groupes.length ? '<fieldset class="stack-s"><legend class="field-label mb-1">Groupes et commissions</legend><div class="check-grid">' + cache.groupes.map(function (g) {
         return ui.caseACocher('groupes[]', esc(g.nom), (m.groupes || []).indexOf(g.id) !== -1, g.id);
       }).join('') + '</div></fieldset>' : '');
   }
   function champsDroits(m) {
-    if (!CH.session.a('administration')) {
+    if (!LG.session.a('administration')) {
       return (m && m.permissions && m.permissions.length) ? '<p class="text-small"><b>Droits du bureau :</b> ' + esc(m.permissions.map(function (p) { return (C.PERMISSIONS.filter(function (x) { return x.id === p; })[0] || {}).libelle; }).join(', ')) + '</p>' : '';
     }
     return '<fieldset class="stack-s"><legend class="field-label mb-1">Droits d’accès à l’espace bureau</legend><div class="check-grid">' + C.PERMISSIONS.map(function (p) {
@@ -60,7 +60,7 @@ CH.pages.admin = CH.pages.admin || {};
   // Quand le poste change, on coche les droits proposés pour ce poste
   function brancherPoste(modal) {
     var select = modal.element.querySelector('select[name="poste"]');
-    if (!select || !CH.session.a('administration')) return;
+    if (!select || !LG.session.a('administration')) return;
     select.addEventListener('change', function () {
       var proposes = C.PERMISSIONS_PAR_POSTE[select.value] || [];
       u.$$('input[name="permissions[]"]', modal.element).forEach(function (c) { c.checked = proposes.indexOf(c.value) !== -1; });
@@ -79,8 +79,8 @@ CH.pages.admin = CH.pages.admin || {};
 
   /* ---------- Fiche d'un membre ---------- */
   async function ouvrirFiche(id, ctx) {
-    var m = await CH.api.membres.detail(id);
-    var moi = CH.session.utilisateur();
+    var m = await LG.api.membres.detail(id);
+    var moi = LG.session.utilisateur();
     var boutonsStatut = [];
     if (m.statut === 'attente') boutonsStatut.push(['actif', 'Valider l’adhésion', 'btn-success'], ['radie', 'Refuser', 'btn-outline']);
     if (m.statut === 'actif') boutonsStatut.push(['suspendu', 'Suspendre', 'btn-outline'], ['radie', 'Radier', 'btn-outline']);
@@ -103,8 +103,8 @@ CH.pages.admin = CH.pages.admin || {};
       surValidation: async function (d, form) {
         if (!validerIdentite(d, form)) return false;
         var donnees = { nom: d.nom, prenoms: d.prenoms, email: d.email, telephone: d.telephone, poste: d.poste, groupes: (d.groupes || []).map(Number) };
-        if (CH.session.a('administration')) donnees.permissions = d.permissions || [];
-        await CH.api.membres.modifier(m.id, donnees);
+        if (LG.session.a('administration')) donnees.permissions = d.permissions || [];
+        await LG.api.membres.modifier(m.id, donnees);
         ui.toast('Fiche de ' + d.prenoms + ' enregistrée.');
         ctx.rafraichir();
       },
@@ -113,13 +113,13 @@ CH.pages.admin = CH.pages.admin || {};
           var s = b.dataset.statut;
           var libelle = { actif: m.statut === 'attente' ? 'valider l’adhésion de' : 'réactiver', suspendu: 'suspendre', radie: m.statut === 'attente' ? 'refuser la demande de' : 'radier' }[s];
           if (!(await ui.confirmer({ titre: 'Changer le statut', message: 'Voulez-vous ' + libelle + ' ' + u.nomComplet(m) + ' ?' + (s !== 'actif' ? '\nSon accès à l’espace membre sera coupé.' : ''), bouton: 'Confirmer', danger: s !== 'actif' }))) return;
-          var x = await CH.api.membres.statut(m.id, { statut: s });
+          var x = await LG.api.membres.statut(m.id, { statut: s });
           ui.toast(u.nomComplet(m) + ' : ' + C.STATUTS[s].libelle + (x.numero && s === 'actif' ? ' (n° ' + x.numero + ')' : '') + '.');
-          modal.fermer(); CH.shell.rafraichirCompteurs(); ctx.rafraichir();
+          modal.fermer(); LG.shell.rafraichirCompteurs(); ctx.rafraichir();
         },
         supprimer: async function (b, modal) {
           if (!(await ui.confirmer({ titre: 'Supprimer définitivement', message: 'Supprimer le compte de ' + u.nomComplet(m) + ' ?\nSes inscriptions sont retirées. Ses paiements restent dans la comptabilité.\nCette action est irréversible : préférez « Radier » pour garder l’historique.', bouton: 'Supprimer', danger: true }))) return;
-          await CH.api.membres.supprimer(m.id);
+          await LG.api.membres.supprimer(m.id);
           ui.toast(u.nomComplet(m) + ' a été supprimé(e).');
           modal.fermer(); ctx.rafraichir();
         }
@@ -128,13 +128,13 @@ CH.pages.admin = CH.pages.admin || {};
   }
 
   /* ---------- Page ---------- */
-  CH.pages.admin.membres = {
+  LG.pages.admin.membres = {
     titre: 'Membres',
-    autorise: function () { return CH.session.a('membres'); },
+    autorise: function () { return LG.session.a('membres'); },
     rendu: async function (ctx) {
       var onglet = ctx.params.onglet || 'liste';
-      cache.groupes = await CH.api.groupes.liste();
-      var attente = await CH.api.membres.liste({ statut: 'attente' });
+      cache.groupes = await LG.api.groupes.liste();
+      var attente = await LG.api.membres.liste({ statut: 'attente' });
       var html = ui.onglets([{ id: 'liste', libelle: 'Membres' }, { id: 'demandes', libelle: 'Demandes d’adhésion', compte: attente.length }, { id: 'groupes', libelle: 'Groupes et commissions' }],
         onglet, function (id) { return ctx.lien('membres', { onglet: id }); });
 
@@ -160,7 +160,7 @@ CH.pages.admin = CH.pages.admin || {};
       }
 
       if (ctx.params.groupe) etat.groupe = ctx.params.groupe;
-      cache.membres = await CH.api.membres.liste({ q: etat.q, statut: etat.statut, groupe: etat.groupe });
+      cache.membres = await LG.api.membres.liste({ q: etat.q, statut: etat.statut, groupe: etat.groupe });
       return html + '<div class="card stack">' +
         '<div class="toolbar"><div class="search-wrap">' + ic('recherche') + '<input class="input input-search" type="search" value="' + esc(etat.q) + '" placeholder="Nom, e-mail, téléphone, numéro…" aria-label="Rechercher un membre" data-input="recherche"></div>' +
           '<select class="select" data-change="statut" aria-label="Filtrer par statut">' + ui.options(Object.keys(C.STATUTS).map(function (k) { return { valeur: k, libelle: C.STATUTS[k].libelle }; }), etat.statut, 'Tous les statuts') + '</select>' +
@@ -179,15 +179,15 @@ CH.pages.admin = CH.pages.admin || {};
     actions: {
       fiche: function (b, ctx) { return ouvrirFiche(b.dataset.id, ctx); },
       valider: async function (b, ctx) {
-        var x = await CH.api.membres.statut(b.dataset.id, { statut: 'actif' });
+        var x = await LG.api.membres.statut(b.dataset.id, { statut: 'actif' });
         ui.toast('Adhésion validée : ' + u.nomComplet(x) + ' (n° ' + x.numero + ').');
-        CH.shell.rafraichirCompteurs(); ctx.rafraichir();
+        LG.shell.rafraichirCompteurs(); ctx.rafraichir();
       },
       refuser: async function (b, ctx) {
         if (!(await ui.confirmer({ titre: 'Refuser la demande', message: 'Refuser cette demande d’adhésion ? La personne ne pourra pas se connecter.', bouton: 'Refuser', danger: true }))) return;
-        await CH.api.membres.statut(b.dataset.id, { statut: 'radie', motif: 'Demande refusée' });
+        await LG.api.membres.statut(b.dataset.id, { statut: 'radie', motif: 'Demande refusée' });
         ui.toast('Demande refusée.');
-        CH.shell.rafraichirCompteurs(); ctx.rafraichir();
+        LG.shell.rafraichirCompteurs(); ctx.rafraichir();
       },
       ajouter: function (b, ctx) {
         ui.modal({
@@ -197,7 +197,7 @@ CH.pages.admin = CH.pages.admin || {};
           surOuverture: brancherPoste,
           surValidation: async function (d, form) {
             if (!validerIdentite(d, form)) return false;
-            var x = await CH.api.membres.creer({ nom: d.nom, prenoms: d.prenoms, email: d.email, telephone: d.telephone, poste: d.poste, groupes: (d.groupes || []).map(Number), permissions: d.permissions || [] });
+            var x = await LG.api.membres.creer({ nom: d.nom, prenoms: d.prenoms, email: d.email, telephone: d.telephone, poste: d.poste, groupes: (d.groupes || []).map(Number), permissions: d.permissions || [] });
             ui.toast(u.nomComplet(x) + ' ajouté(e), n° ' + x.numero + '.');
             if (x.mot_de_passe_temporaire) {
               setTimeout(function () {
@@ -227,13 +227,13 @@ CH.pages.admin = CH.pages.admin || {};
           titre: 'Modifier le groupe', taille: 's',
           contenu: '<form class="form" novalidate>' + ui.champ({ nom: 'nom', label: 'Nom', valeur: g.nom, requis: true }) + ui.champ({ nom: 'description', label: 'Description', valeur: g.description }) + '</form>',
           pied: '<button type="button" class="btn btn-outline" data-modal-close>Annuler</button><button class="btn btn-primary" data-submit>Enregistrer</button>',
-          surValidation: async function (d) { await CH.api.groupes.modifier(g.id, d); ui.toast('Groupe modifié.'); ctx.rafraichir(); }
+          surValidation: async function (d) { await LG.api.groupes.modifier(g.id, d); ui.toast('Groupe modifié.'); ctx.rafraichir(); }
         });
       },
       'supprimer-groupe': async function (b, ctx) {
         var g = cache.groupes.filter(function (x) { return String(x.id) === b.dataset.id; })[0];
         if (!(await ui.confirmer({ titre: 'Supprimer le groupe', message: 'Supprimer « ' + g.nom + ' » ? Les membres restent dans l’association, seul le groupe disparaît.', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.groupes.supprimer(g.id);
+        await LG.api.groupes.supprimer(g.id);
         ui.toast('Groupe supprimé.');
         ctx.rafraichir();
       }
@@ -241,7 +241,7 @@ CH.pages.admin = CH.pages.admin || {};
     formulaires: {
       groupe: async function (d, form, ctx) {
         if (!d.nom) { u.afficherErreurs(form, { nom: 'Le nom est obligatoire.' }); return; }
-        await CH.api.groupes.creer(d);
+        await LG.api.groupes.creer(d);
         ui.toast('Groupe « ' + d.nom + ' » créé.');
         ctx.rafraichir();
       }

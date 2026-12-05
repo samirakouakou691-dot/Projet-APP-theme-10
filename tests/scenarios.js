@@ -1,5 +1,7 @@
 // Scénarios fonctionnels de bout en bout, sur téléphone (390 x 844)
 const puppeteer = require('puppeteer-core');
+// Remise à zéro de la base MySQL quand le site utilise le vrai backend
+const { reinitBase } = require('./base-de-donnees');
 // Navigateur utilisé : Edge par défaut (variable NAVIGATEUR pour Chrome)
 const EDGE = process.env.NAVIGATEUR || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 // Adresse du site : lancer d'abord lancer-site.bat (variable SITE pour une autre adresse)
@@ -21,9 +23,9 @@ const ok = (c, m) => res.push((c ? 'OK    ' : 'ECHEC ') + m);
   const texte = () => page.evaluate(() => document.body.innerText);
   const cliquer = async (sel) => { await page.waitForSelector(sel, { visible: true, timeout: 6000 }); await page.click(sel); await pause(600); };
   const remplir = async (sel, v) => { await page.waitForSelector(sel, { visible: true, timeout: 6000 }); await page.$eval(sel, (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, v); };
-  const reinit = async () => { await aller('index.html'); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.goto('about:blank'); await aller('index.html'); };
+  const reinit = async () => { reinitBase(); await aller('index.html'); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.goto('about:blank'); await aller('index.html'); };
   const attendreTexte = async (t) => page.waitForFunction(x => document.body.innerText.includes(x), { timeout: 5000 }, t).then(() => true).catch(() => false);
-  const deconnecter = async () => { await page.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('clubhub_session'); }); };
+  const deconnecter = async () => { await page.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('legrin_session'); }); };
   const connecter = async (email, mdp) => {
     await deconnecter(); await aller('index.html#/connexion');
     await remplir('input[name=email]', email); await remplir('input[name=mot_de_passe]', mdp);
@@ -209,4 +211,5 @@ const ok = (c, m) => res.push((c ? 'OK    ' : 'ECHEC ') + m);
   console.log(res.join('\n'));
   console.log(erreursJS.length ? 'ERREURS JS :\n' + erreursJS.join('\n') : 'Aucune erreur JavaScript.');
   await browser.close();
+  reinitBase();   // remet les données de démonstration après les essais
 })().catch(e => { console.error('ECHEC', e); process.exit(1); });

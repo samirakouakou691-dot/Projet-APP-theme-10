@@ -1,38 +1,38 @@
 /* =====================================================================
-   ClubHub · Espace membre · Mon profil
+   Le Grin · Espace membre · Mon profil
    Onglets : Mes informations (photo, coordonnées, rappels),
              Carte de membre (QR code, impression), Sécurité (mot de passe).
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.membre = CH.pages.membre || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.membre = LG.pages.membre || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
-  var C = CH.constantes;
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
+  var C = LG.constantes;
   var ONGLETS = [{ id: 'infos', libelle: 'Mes informations' }, { id: 'carte', libelle: 'Carte de membre' }, { id: 'securite', libelle: 'Sécurité' }];
 
   // Met à jour la session et l'avatar du menu après une modification
   function majUtilisateur(x) {
-    CH.session.majUtilisateur(x);
+    LG.session.majUtilisateur(x);
     var zone = u.$('.sidebar-user');
     if (zone) zone.innerHTML = ui.avatar(x, 'sm') + '<div><b>' + esc(u.nomComplet(x)) + '</b><small>' + esc(x.poste || 'Membre') + '</small></div>';
   }
 
-  CH.pages.membre.profil = {
+  LG.pages.membre.profil = {
     titre: 'Mon profil',
     rendu: async function (ctx) {
-      var moi = await CH.api.auth.moi();
-      CH.session.majUtilisateur(moi);
+      var moi = await LG.api.auth.moi();
+      LG.session.majUtilisateur(moi);
       var onglet = ctx.params.onglet || 'infos';
       var html = ui.onglets(ONGLETS, onglet, function (id) { return ctx.lien('profil', { onglet: id }); });
 
       if (onglet === 'carte') {
-        return html + '<div class="grid-2"><div class="stack">' + CH.commun.carteMembre(moi) +
+        return html + '<div class="grid-2"><div class="stack">' + LG.commun.carteMembre(moi) +
           '<div class="row no-print"><button type="button" class="btn btn-primary" data-action="imprimer-carte">' + ic('imprimer') + 'Imprimer / PDF</button></div></div>' +
           ui.carte('À quoi sert le QR code ?', '<p class="text-muted text-small">Un partenaire (commerçant, organisateur) scanne le QR code avec son téléphone : il arrive sur la page de vérification du site, qui confirme que vous êtes membre actif.</p>' +
-            '<p class="text-small mt-2">Numéro de membre : <b>' + esc(moi.numero || '') + '</b></p><a class="btn btn-outline btn-sm mt-2" href="' + esc(CH.commun.urlVerification(moi.numero)) + '" target="_blank" rel="noopener">' + ic('lienExterne', 'ico-sm') + 'Tester la vérification</a>', { icone: 'qr' }) +
+            '<p class="text-small mt-2">Numéro de membre : <b>' + esc(moi.numero || '') + '</b></p><a class="btn btn-outline btn-sm mt-2" href="' + esc(LG.commun.urlVerification(moi.numero)) + '" target="_blank" rel="noopener">' + ic('lienExterne', 'ico-sm') + 'Tester la vérification</a>', { icone: 'qr' }) +
           '</div>';
       }
 
@@ -71,7 +71,7 @@ CH.pages.membre = CH.pages.membre || {};
       'imprimer-carte': function () { ui.imprimer(u.$('[data-zone="carte"]')); },
       'retirer-photo': async function (b, ctx) {
         if (!(await ui.confirmer({ titre: 'Retirer la photo', message: 'Votre photo sera remplacée par vos initiales.', bouton: 'Retirer' }))) return;
-        majUtilisateur(await CH.api.profil.supprimerPhoto());
+        majUtilisateur(await LG.api.profil.supprimerPhoto());
         ui.toast('Photo retirée.');
         ctx.rafraichir();
       }
@@ -85,7 +85,7 @@ CH.pages.membre = CH.pages.membre || {};
         var image = await u.reduireImage(f, 400);                 // photo allégée avant l'envoi
         var fd = new FormData();
         fd.append('photo', image, 'photo.jpg');
-        majUtilisateur(await CH.api.profil.photo(fd));
+        majUtilisateur(await LG.api.profil.photo(fd));
         ui.toast('Photo mise à jour.');
         ctx.rafraichir();
       }
@@ -98,7 +98,7 @@ CH.pages.membre = CH.pages.membre || {};
         if (!u.emailValide(d.email)) erreurs.email = 'Adresse e-mail invalide.';
         if (!u.telephoneValide(d.telephone)) erreurs.telephone = 'Numéro de téléphone invalide.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
-        var x = await CH.api.profil.modifier({ nom: d.nom, prenoms: d.prenoms, email: d.email, telephone: d.telephone, preferences: { rappels_email: d.rappels_email, rappels_sms: d.rappels_sms } });
+        var x = await LG.api.profil.modifier({ nom: d.nom, prenoms: d.prenoms, email: d.email, telephone: d.telephone, preferences: { rappels_email: d.rappels_email, rappels_sms: d.rappels_sms } });
         majUtilisateur(x);
         ui.toast('Vos informations sont enregistrées.');
       },
@@ -108,7 +108,7 @@ CH.pages.membre = CH.pages.membre || {};
         if ((d.nouveau || '').length < C.MOT_DE_PASSE_MIN) erreurs.nouveau = 'Au moins ' + C.MOT_DE_PASSE_MIN + ' caractères.';
         else if (d.nouveau !== d.confirmation) erreurs.confirmation = 'Les deux mots de passe sont différents.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
-        await CH.api.profil.motDePasse({ ancien: d.ancien, nouveau: d.nouveau });
+        await LG.api.profil.motDePasse({ ancien: d.ancien, nouveau: d.nouveau });
         form.reset();
         ui.toast('Mot de passe modifié.');
       }

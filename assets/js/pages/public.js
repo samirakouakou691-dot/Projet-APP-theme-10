@@ -1,16 +1,16 @@
 /* =====================================================================
-   ClubHub · pages/public.js
+   Le Grin · pages/public.js
    Rôle : pages du site public (index.html), accessibles sans compte.
    #/accueil · #/activites · #/actualites · #/adherer · #/contact
    #/connexion · #/mot-de-passe-oublie · #/reinitialiser · #/verifier
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
-  var C = CH.constantes;
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
+  var C = LG.constantes;
 
   /* ---------- Petits blocs partagés ---------- */
   function enTetePage(titre, sousTitre) {
@@ -39,7 +39,7 @@ CH.pages = CH.pages || {};
   var accueil = {
     titre: 'Accueil',
     rendu: async function () {
-      var d = await CH.api.public.accueil();
+      var d = await LG.api.public.accueil();
       var p = d.parametres;
       var prochaines = d.activites.length
         ? '<div class="list">' + d.activites.map(function (a) { return carteActivite(a, true); }).join('') + '</div>'
@@ -53,7 +53,7 @@ CH.pages = CH.pages || {};
       return '' +
         '<section class="hero"><div class="container">' +
           '<div><span class="eyebrow">' + ic('etoile', 'ico-sm') + esc(p.slogan || 'Association étudiante') + '</span>' +
-            '<h1>Bienvenue à <em>' + esc(p.nom) + '</em></h1>' +
+            '<h1>Bienvenue ' + esc(u.prepNom('à', p.nom)[0]) + '<em>' + esc(u.prepNom('à', p.nom)[1]) + '</em></h1>' +
             '<p class="hero-lead">' + esc(p.mission) + '</p>' +
             '<div class="hero-actions"><a class="btn btn-accent btn-lg" href="#/adherer">' + ic('ajoutUtilisateur') + 'Devenir membre</a>' +
             '<a class="btn btn-light btn-lg" href="#/connexion">' + ic('cadenas') + 'Espace membre</a></div></div>' +
@@ -91,7 +91,7 @@ CH.pages = CH.pages || {};
   var activites = {
     titre: 'Activités',
     rendu: async function () {
-      var d = await CH.api.public.activites();
+      var d = await LG.api.public.activites();
       return enTetePage('Nos activités', 'Le programme de l’association : inscrivez-vous depuis votre espace membre.') +
         '<section class="section"><div class="container stack-l">' +
           '<div><h2 class="mb-2">À venir</h2>' + (d.a_venir.length ? '<div class="grid-3">' + d.a_venir.map(function (a) { return carteActivite(a); }).join('') + '</div>' : ui.vide('Aucune activité programmée pour le moment.', 'calendrier')) + '</div>' +
@@ -103,7 +103,7 @@ CH.pages = CH.pages || {};
   var actualites = {
     titre: 'Actualités',
     rendu: async function () {
-      var liste = await CH.api.public.annonces();
+      var liste = await LG.api.public.annonces();
       return enTetePage('Actualités', 'Les annonces publiques de l’association.') +
         '<section class="section"><div class="container">' + (liste.length ? '<div class="grid-2">' + liste.map(carteAnnonce).join('') + '</div>' : ui.vide('Aucune actualité pour le moment.', 'megaphone')) + '</div></section>';
     }
@@ -117,7 +117,7 @@ CH.pages = CH.pages || {};
     rendu: function () {
       var etapes = [['Envoyez votre demande', 'Le formulaire ci-contre, en deux minutes.'], ['Validation par le bureau', 'Sous 48 heures, vous recevez un message.'], ['Réglez votre cotisation', 'Par Mobile Money depuis votre espace.']];
       return '<section class="auth"><div class="container"><div class="auth-grid">' +
-        '<div class="auth-side"><span class="eyebrow">Adhésion ' + esc((CH.parametres || {}).annee || '') + '</span><h2>Rejoignez ' + esc((CH.parametres || {}).nom || 'l’association') + '</h2>' +
+        '<div class="auth-side"><span class="eyebrow">Adhésion ' + esc((LG.parametres || {}).annee || '') + '</span><h2>Rejoignez ' + esc((LG.parametres || {}).nom || 'l’association') + '</h2>' +
           '<p>Participez aux activités, rencontrez d’autres étudiants et engagez-vous dans des projets utiles.</p>' +
           '<div class="stack-s">' + etapes.map(function (e, i) {
             return '<div class="row"><span class="count">' + (i + 1) + '</span><div><b>' + esc(e[0]) + '</b><br><small>' + esc(e[1]) + '</small></div></div>';
@@ -148,7 +148,7 @@ CH.pages = CH.pages || {};
         else if (d.mot_de_passe !== d.confirmation) erreurs.confirmation = 'Les deux mots de passe sont différents.';
         if (!d.reglement) erreurs.reglement = 'Vous devez accepter le règlement intérieur.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
-        var r = await CH.api.auth.adhesion({ nom: d.nom, prenoms: d.prenoms, email: d.email, telephone: d.telephone, mot_de_passe: d.mot_de_passe, motivation: d.motivation });
+        var r = await LG.api.auth.adhesion({ nom: d.nom, prenoms: d.prenoms, email: d.email, telephone: d.telephone, mot_de_passe: d.mot_de_passe, motivation: d.motivation });
         form.closest('.auth-form').innerHTML = '<div class="empty">' + ic('valideRond') + '<h2>Demande envoyée !</h2><p>' + esc(r.message) + '</p>' +
           '<p class="text-small">Vous pourrez vous connecter avec votre e-mail dès que votre adhésion sera validée.</p><a class="btn btn-primary mt-2" href="#/accueil">Retour à l’accueil</a></div>';
       }
@@ -161,7 +161,7 @@ CH.pages = CH.pages || {};
   var contact = {
     titre: 'Contact',
     rendu: function () {
-      var p = CH.parametres || {};
+      var p = LG.parametres || {};
       var wa = String(p.telephone || '').replace(/\D/g, '');
       return enTetePage('Nous contacter', 'Une question, une proposition de partenariat ? Écrivez-nous.') +
         '<section class="section"><div class="container grid-2">' +
@@ -176,7 +176,7 @@ CH.pages = CH.pages || {};
             '<div class="list-item"><span class="stat-icon tone-primary">' + ic('mail') + '</span><div class="list-main"><div class="list-sub">E-mail</div><a class="list-title" href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a></div></div>' +
             '<div class="list-item"><span class="stat-icon tone-accent">' + ic('telephone') + '</span><div class="list-main"><div class="list-sub">Téléphone</div><a class="list-title" href="tel:' + esc(wa) + '">' + esc(p.telephone) + '</a></div></div>' +
             '<div class="list-item"><span class="stat-icon tone-success">' + ic('lieu') + '</span><div class="list-main"><div class="list-sub">Adresse</div><div class="list-title">' + esc(p.adresse) + '</div></div></div>' +
-          '</div><a class="btn btn-success mt-3" href="' + esc(ui.lienWhatsApp('Bonjour, je vous contacte depuis le site de ' + (p.nom || 'l’association') + '.', wa)) + '" target="_blank" rel="noopener">' + ic('message') + 'Écrire sur WhatsApp</a>', { icone: 'info' }) +
+          '</div><a class="btn btn-success mt-3" href="' + esc(ui.lienWhatsApp('Bonjour, je vous contacte depuis le site ' + (p.nom ? u.prepNom('de', p.nom).join('') : 'de l’association') + '.', wa)) + '" target="_blank" rel="noopener">' + ic('message') + 'Écrire sur WhatsApp</a>', { icone: 'info' }) +
         '</div></section>';
     },
     formulaires: {
@@ -187,7 +187,7 @@ CH.pages = CH.pages || {};
         if (!d.sujet) erreurs.sujet = 'Indiquez un sujet.';
         if ((d.message || '').length < 10) erreurs.message = 'Votre message est trop court (10 caractères minimum).';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
-        var r = await CH.api.public.contact(d);
+        var r = await LG.api.public.contact(d);
         form.reset();
         ui.toast(r.message);
       }
@@ -206,15 +206,15 @@ CH.pages = CH.pages || {};
   var connexion = {
     titre: 'Connexion',
     rendu: function (ctx) {
-      var deja = CH.session.utilisateur();
-      var demo = CH.config.afficherComptesDemo && CH.config.apiMode === 'mock' ? '<div class="demo-box"><b>Comptes de démonstration</b>' + COMPTES_DEMO.map(function (c, i) {
+      var deja = LG.session.utilisateur();
+      var demo = LG.config.afficherComptesDemo && u.modeDemo() ? '<div class="demo-box"><b>Comptes de démonstration</b>' + COMPTES_DEMO.map(function (c, i) {
         return '<div class="demo-account"><div><b>' + esc(c.libelle) + '</b><small>' + esc(c.email) + ' · ' + esc(c.mdp) + '</small></div><button type="button" class="btn btn-light btn-sm" data-action="remplir" data-i="' + i + '">Utiliser</button></div>';
       }).join('') + '</div>' : '';
       return '<section class="auth"><div class="container"><div class="auth-grid">' +
         '<div class="auth-side"><span class="eyebrow">Espace sécurisé</span><h2>Membres et bureau</h2>' +
           '<p>Une seule connexion : chacun arrive automatiquement dans son espace (membre, bureau ou administration).</p>' + demo + '</div>' +
         '<div class="auth-form">' +
-          (deja ? ui.alerte('Vous êtes déjà connecté(e) en tant que ' + u.nomComplet(deja) + '.', 'info', '<a class="btn btn-primary btn-sm" href="' + CH.session.pageEspace(deja) + '">Aller à mon espace</a>') + '<div class="mt-3"></div>' : '') +
+          (deja ? ui.alerte('Vous êtes déjà connecté(e) en tant que ' + u.nomComplet(deja) + '.', 'info', '<a class="btn btn-primary btn-sm" href="' + LG.session.pageEspace(deja) + '">Aller à mon espace</a>') + '<div class="mt-3"></div>' : '') +
           '<h2 class="mb-1">Connexion</h2><p class="text-muted text-small mb-3">Entrez l’e-mail et le mot de passe de votre compte.</p>' +
           '<form class="form" data-form="connexion" novalidate>' +
             ui.champ({ nom: 'email', type: 'email', label: 'E-mail', requis: true, autocomplete: 'username', placeholder: 'vous@exemple.ci', attrs: 'inputmode="email"' }) +
@@ -244,10 +244,10 @@ CH.pages = CH.pages || {};
         if (!d.mot_de_passe) erreurs.mot_de_passe = 'Saisissez votre mot de passe.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
         try {
-          var r = await CH.api.auth.connexion({ email: d.email, mot_de_passe: d.mot_de_passe });
-          CH.session.enregistrer(r.jeton, r.utilisateur, d.se_souvenir);
+          var r = await LG.api.auth.connexion({ email: d.email, mot_de_passe: d.mot_de_passe });
+          LG.session.enregistrer(r.jeton, r.utilisateur, d.se_souvenir);
           var retour = retourAutorise(ctx.params.retour);
-          var cible = CH.session.pageEspace(r.utilisateur);
+          var cible = LG.session.pageEspace(r.utilisateur);
           if (retour && retour.indexOf(cible.split('.')[0]) === 0) cible = retour;   // retour seulement vers son propre espace
           else if (retour && retour.indexOf('admin.html') === 0 && r.utilisateur.permissions.length) cible = retour;
           location.href = cible;
@@ -273,7 +273,7 @@ CH.pages = CH.pages || {};
     formulaires: {
       oublie: async function (d, form) {
         if (!u.emailValide(d.email)) { u.afficherErreurs(form, { email: 'Adresse e-mail invalide.' }); return; }
-        var r = await CH.api.auth.motDePasseOublie({ email: d.email });
+        var r = await LG.api.auth.motDePasseOublie({ email: d.email });
         var zone = u.$('[data-zone="resultat"]');
         zone.innerHTML = ui.alerte(r.message, 'success') + (r.lien_demo ? '<div class="alert alert-info mt-2">' + ic('info') + '<span class="alert-text">Mode démonstration : aucun e-mail n’est réellement envoyé.</span><a class="btn btn-primary btn-sm" href="' + esc(r.lien_demo) + '">Ouvrir le lien</a></div>' : '');
         form.reset();
@@ -295,7 +295,7 @@ CH.pages = CH.pages || {};
       reinit: async function (d, form, ctx) {
         if ((d.mot_de_passe || '').length < C.MOT_DE_PASSE_MIN) { u.afficherErreurs(form, { mot_de_passe: 'Au moins ' + C.MOT_DE_PASSE_MIN + ' caractères.' }); return; }
         if (d.mot_de_passe !== d.confirmation) { u.afficherErreurs(form, { confirmation: 'Les deux mots de passe sont différents.' }); return; }
-        var r = await CH.api.auth.reinitialiser({ jeton: ctx.params.jeton, mot_de_passe: d.mot_de_passe });
+        var r = await LG.api.auth.reinitialiser({ jeton: ctx.params.jeton, mot_de_passe: d.mot_de_passe });
         ui.toast(r.message);
         ctx.naviguer('connexion');
       }
@@ -312,7 +312,7 @@ CH.pages = CH.pages || {};
       var resultat = '';
       if (numero) {
         try {
-          var c = await CH.api.public.verifier(numero);
+          var c = await LG.api.public.verifier(numero);
           resultat = '<div class="card ' + (c.valide ? 'card-highlight' : '') + ' stack-s mt-3"><div class="row">' + ui.avatar(c, 'lg') + '<div class="list-main"><h3>' + esc(u.nomComplet(c)) + '</h3><div class="list-sub">' + esc(c.numero) + ' · ' + esc(c.poste || 'Membre') + '</div></div></div>' +
             (c.valide ? ui.alerte('Carte valide : membre actif pour l’année ' + c.annee + '.', 'success', '', 'valideRond') : ui.alerte('Carte non valide : ce compte n’est pas actif (' + (C.STATUTS[c.statut] || {}).libelle + ').', 'danger')) +
             '<p class="text-small text-muted">Membre depuis le ' + esc(u.formatDate(c.date_adhesion)) + '</p></div>';
@@ -328,7 +328,7 @@ CH.pages = CH.pages || {};
     formulaires: { verifier: function (d, form, ctx) { ctx.naviguer('verifier', { numero: d.numero }); } }
   };
 
-  CH.pages.public = {
+  LG.pages.public = {
     accueil: accueil, activites: activites, actualites: actualites, adherer: adherer, contact: contact,
     connexion: connexion, 'mot-de-passe-oublie': oublie, reinitialiser: reinitialiser, verifier: verifier
   };
@@ -337,26 +337,26 @@ CH.pages = CH.pages || {};
      DÉMARRAGE DU SITE PUBLIC
      ================================================================= */
   async function demarrer() {
-    try { CH.parametres = await CH.api.public.parametres(); } catch (e) { CH.parametres = { nom: 'ClubHub', devise: 'FCFA' }; }
-    var p = CH.parametres;
+    try { LG.parametres = await LG.api.public.parametres(); } catch (e) { LG.parametres = { nom: 'Le Grin', devise: 'FCFA' }; }
+    var p = LG.parametres;
     u.$$('[data-param="nom"]').forEach(function (el) { el.textContent = p.nom; });
     u.$$('[data-param="mission"]').forEach(function (el) { el.textContent = p.mission || ''; });
     u.$$('[data-param="email"]').forEach(function (el) { el.textContent = p.email || ''; el.href = 'mailto:' + (p.email || ''); });
     u.$$('[data-param="telephone"]').forEach(function (el) { el.textContent = p.telephone || ''; el.href = 'tel:' + String(p.telephone || '').replace(/\s/g, ''); });
     u.$$('[data-param="adresse"]').forEach(function (el) { el.textContent = p.adresse || ''; });
     u.$$('[data-param="annee"]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
-    u.$$('.brand-mark').forEach(function (el) { el.innerHTML = p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : CH.logoSVG(); });
+    u.$$('.brand-mark').forEach(function (el) { el.innerHTML = p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : LG.logoSVG(); });
     // Bouton du haut : « Connexion » ou « Mon espace » si déjà connecté
-    var deja = CH.session.utilisateur();
+    var deja = LG.session.utilisateur();
     var b = u.$('#btn-espace');
-    if (deja && b) { b.href = CH.session.pageEspace(deja); b.querySelector('.btn-connexion-text').textContent = 'Mon espace'; }
+    if (deja && b) { b.href = LG.session.pageEspace(deja); b.querySelector('.btn-connexion-text').textContent = 'Mon espace'; }
     // Menu mobile
     var nav = u.$('#site-nav'), toggle = u.$('#nav-toggle');
     toggle.addEventListener('click', function () { var ouvert = nav.classList.toggle('is-open'); toggle.setAttribute('aria-expanded', String(ouvert)); toggle.innerHTML = ic(ouvert ? 'fermer' : 'menu'); });
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); toggle.innerHTML = ic('menu'); } });
-    CH.ui.initTheme();
-    CH.router.demarrer({
-      pages: CH.pages.public, defaut: 'accueil', conteneur: u.$('#contenu'),
+    LG.ui.initTheme();
+    LG.router.demarrer({
+      pages: LG.pages.public, defaut: 'accueil', conteneur: u.$('#contenu'),
       avant: function (id) {
         u.$$('#site-nav a').forEach(function (a) { if (a.dataset.nav === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
       }

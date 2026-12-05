@@ -1,17 +1,17 @@
 /* =====================================================================
-   ClubHub · Administration · Réunions (secrétariat)
+   Le Grin · Administration · Réunions (secrétariat)
    Onglets : Réunions (planifier, convoquer), Comptes rendus (rédiger,
    publier), Documents (archiver statuts, PV, règlement), Tâches
    (décisions assignées à un responsable, avec échéance).
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.admin = CH.pages.admin || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.admin = LG.pages.admin || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
-  var C = CH.constantes;
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
+  var C = LG.constantes;
   var cache = { reunions: [], cr: [], docs: [], taches: [], membres: [] };
   var ONGLETS = [{ id: 'reunions', libelle: 'Réunions' }, { id: 'comptes-rendus', libelle: 'Comptes rendus' }, { id: 'documents', libelle: 'Documents' }, { id: 'taches', libelle: 'Tâches' }];
   function trouver(liste, id) { return liste.filter(function (x) { return String(x.id) === String(id); })[0]; }
@@ -38,7 +38,7 @@ CH.pages.admin = CH.pages.admin || {};
         else if (!modif && u.estPassee(d.date)) erreurs.date = 'La date doit être aujourd’hui ou plus tard.';
         if (!d.lieu) erreurs.lieu = 'Le lieu est obligatoire.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return false; }
-        if (modif) await CH.api.reunions.modifier(r.id, d); else await CH.api.reunions.creer(d);
+        if (modif) await LG.api.reunions.modifier(r.id, d); else await LG.api.reunions.creer(d);
         ui.toast(modif ? 'Réunion modifiée.' : (d.convoquer ? 'Réunion planifiée, convocations envoyées.' : 'Réunion planifiée.'));
         ctx.naviguer('reunions', { onglet: 'reunions' });
       }
@@ -64,7 +64,7 @@ CH.pages.admin = CH.pages.admin || {};
         if (!d.date) erreurs.date = 'La date est obligatoire.';
         if ((d.contenu || '').length < 10) erreurs.contenu = 'Rédigez le compte rendu (10 caractères minimum).';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return false; }
-        if (modif) await CH.api.comptesRendus.modifier(c.id, d); else await CH.api.comptesRendus.creer(d);
+        if (modif) await LG.api.comptesRendus.modifier(c.id, d); else await LG.api.comptesRendus.creer(d);
         ui.toast(modif ? 'Compte rendu modifié.' : 'Compte rendu publié.');
         ctx.naviguer('reunions', { onglet: 'comptes-rendus' });
       }
@@ -85,16 +85,16 @@ CH.pages.admin = CH.pages.admin || {};
         '<button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="supprimer-reunion" data-id="' + r.id + '" aria-label="Supprimer">' + ic('supprimer', 'ico-sm') + '</button></div></div>';
   }
 
-  CH.pages.admin.reunions = {
+  LG.pages.admin.reunions = {
     titre: 'Réunions',
-    autorise: function () { return CH.session.a('reunions'); },
+    autorise: function () { return LG.session.a('reunions'); },
     rendu: async function (ctx) {
       var onglet = ctx.params.onglet || 'reunions';
       var html = ui.onglets(ONGLETS, onglet, function (id) { return ctx.lien('reunions', { onglet: id }); });
-      cache.reunions = await CH.api.reunions.liste();
+      cache.reunions = await LG.api.reunions.liste();
 
       if (onglet === 'comptes-rendus') {
-        cache.cr = await CH.api.comptesRendus.liste();
+        cache.cr = await LG.api.comptesRendus.liste();
         return html + ui.carte('Comptes rendus publiés', cache.cr.length ? '<div class="list">' + cache.cr.map(function (c) {
           return '<div class="list-item"><span class="stat-icon tone-primary">' + ic('presse') + '</span><div class="list-main"><div class="list-title">' + esc(c.titre) + '</div><div class="list-sub">Réunion du ' + esc(u.formatDate(c.date)) + ' · publié ' + esc(u.ilYa(c.publie_le)) + '</div></div>' +
             '<div class="list-actions"><button type="button" class="btn btn-outline btn-sm" data-action="lire" data-id="' + c.id + '">' + ic('oeil', 'ico-sm') + 'Lire</button>' +
@@ -104,17 +104,17 @@ CH.pages.admin = CH.pages.admin || {};
       }
 
       if (onglet === 'documents') {
-        cache.docs = await CH.api.documents.liste();
+        cache.docs = await LG.api.documents.liste();
         return html + '<div class="grid-2">' + ui.carte('Archiver un document', '<form class="form" data-form="document" novalidate>' +
           '<div class="field"><label for="doc-fichier">Fichier (PDF, Word, image · 5 Mo max) <span class="req">*</span></label><input class="input" id="doc-fichier" type="file" name="fichier" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"><span class="field-error"></span></div>' +
           ui.champ({ nom: 'nom', label: 'Nom du document', requis: true, placeholder: 'Ex. PV de la réunion du bureau' }) +
           ui.champ({ type: 'select', nom: 'categorie', label: 'Catégorie', options: C.CATEGORIES_DOCUMENT }) +
           '<button type="submit" class="btn btn-primary">' + ic('televerser') + 'Archiver</button></form>', { icone: 'televerser' }) +
-          ui.carte('Archives', CH.commun.listeDocuments(cache.docs, true), { icone: 'fichier' }) + '</div>';
+          ui.carte('Archives', LG.commun.listeDocuments(cache.docs, true), { icone: 'fichier' }) + '</div>';
       }
 
       if (onglet === 'taches') {
-        var r = await Promise.all([CH.api.taches.liste(), CH.api.annuaire()]);
+        var r = await Promise.all([LG.api.taches.liste(), LG.api.annuaire()]);
         cache.taches = r[0]; cache.membres = r[1];
         return html + '<div class="grid-2">' + ui.carte('Assigner une tâche', '<form class="form" data-form="tache" novalidate>' +
           ui.champ({ nom: 'titre', label: 'Tâche ou décision à exécuter', requis: true, placeholder: 'Ex. Réserver la salle' }) +
@@ -144,10 +144,10 @@ CH.pages.admin = CH.pages.admin || {};
       'supprimer-reunion': async function (b, ctx) {
         var r = trouver(cache.reunions, b.dataset.id);
         if (!(await ui.confirmer({ titre: 'Supprimer la réunion', message: 'Supprimer « ' + r.titre + ' » ? Les comptes rendus liés sont conservés.', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.reunions.supprimer(r.id); ui.toast('Réunion supprimée.'); ctx.rafraichir();
+        await LG.api.reunions.supprimer(r.id); ui.toast('Réunion supprimée.'); ctx.rafraichir();
       },
       convoquer: async function (b, ctx) {
-        var r = await CH.api.reunions.convoquer(b.dataset.id);
+        var r = await LG.api.reunions.convoquer(b.dataset.id);
         ui.toast('Convocations envoyées : ' + r.titre + '.'); ctx.rafraichir();
       },
       rediger: function (b, ctx) { ouvrirCR(ctx, null, trouver(cache.reunions, b.dataset.id)); },
@@ -156,23 +156,23 @@ CH.pages.admin = CH.pages.admin || {};
       'supprimer-cr': async function (b, ctx) {
         var c = trouver(cache.cr, b.dataset.id);
         if (!(await ui.confirmer({ titre: 'Supprimer le compte rendu', message: 'Supprimer « ' + c.titre + ' » ? Les membres ne pourront plus le lire.', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.comptesRendus.supprimer(c.id); ui.toast('Compte rendu supprimé.'); ctx.rafraichir();
+        await LG.api.comptesRendus.supprimer(c.id); ui.toast('Compte rendu supprimé.'); ctx.rafraichir();
       },
-      lire: function (b) { var c = trouver(cache.cr, b.dataset.id); CH.commun.ouvrirLecture(c.titre, 'Réunion du ' + u.formatDate(c.date, 'long'), c.contenu); },
-      'telecharger-doc': function (b) { CH.commun.telechargerDocument(trouver(cache.docs, b.dataset.id)); },
+      lire: function (b) { var c = trouver(cache.cr, b.dataset.id); LG.commun.ouvrirLecture(c.titre, 'Réunion du ' + u.formatDate(c.date, 'long'), c.contenu); },
+      'telecharger-doc': function (b) { LG.commun.telechargerDocument(trouver(cache.docs, b.dataset.id)); },
       'supprimer-doc': async function (b, ctx) {
         var d = trouver(cache.docs, b.dataset.id);
         if (!(await ui.confirmer({ titre: 'Supprimer le document', message: 'Supprimer « ' + d.nom + ' » des archives ?', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.documents.supprimer(d.id); ui.toast('Document supprimé.'); ctx.rafraichir();
+        await LG.api.documents.supprimer(d.id); ui.toast('Document supprimé.'); ctx.rafraichir();
       },
       'supprimer-tache': async function (b, ctx) {
         if (!(await ui.confirmer({ titre: 'Supprimer la tâche', message: 'Supprimer cette tâche ?', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.taches.supprimer(b.dataset.id); ctx.rafraichir();
+        await LG.api.taches.supprimer(b.dataset.id); ctx.rafraichir();
       }
     },
     changements: {
       'tache-faite': async function (champ, ctx) {
-        await CH.api.taches.modifier(champ.dataset.id, { fait: champ.checked });
+        await LG.api.taches.modifier(champ.dataset.id, { fait: champ.checked });
         ui.toast(champ.checked ? 'Tâche terminée.' : 'Tâche rouverte.');
         ctx.rafraichir();
       }
@@ -186,7 +186,7 @@ CH.pages.admin = CH.pages.admin || {};
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
         var fd = new FormData();
         fd.append('fichier', d.fichier); fd.append('nom', d.nom); fd.append('categorie', d.categorie);
-        var doc = await CH.api.documents.ajouter(fd);
+        var doc = await LG.api.documents.ajouter(fd);
         ui.toast('Document archivé.' + (doc.note_demo ? ' (' + doc.note_demo + ')' : ''), doc.note_demo ? 'warning' : 'success');
         ctx.rafraichir();
       },
@@ -195,7 +195,7 @@ CH.pages.admin = CH.pages.admin || {};
         if (!d.titre) erreurs.titre = 'Décrivez la tâche.';
         if (!d.responsable_id) erreurs.responsable_id = 'Choisissez un responsable.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
-        await CH.api.taches.creer(d);
+        await LG.api.taches.creer(d);
         ui.toast('Tâche assignée.');
         ctx.rafraichir();
       }

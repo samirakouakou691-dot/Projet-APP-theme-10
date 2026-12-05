@@ -1,5 +1,5 @@
 /* =====================================================================
-   ClubHub · Administration · Activités
+   Le Grin · Administration · Activités
    Onglets : À venir, Passées, Annulées.
    - Créer / modifier une activité (avec participation payante possible)
    - Inscrits et appel : le bureau voit la réponse et le motif d'absence
@@ -7,14 +7,14 @@
    - Annuler (les inscrits sont prévenus) ou supprimer
    - Liste des inscrits : export Excel et impression (feuille d'émargement)
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.admin = CH.pages.admin || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.admin = LG.pages.admin || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
-  var C = CH.constantes;
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
+  var C = LG.constantes;
   var cache = [];
   function trouver(id) { return cache.filter(function (x) { return String(x.id) === String(id); })[0]; }
 
@@ -43,7 +43,7 @@ CH.pages.admin = CH.pages.admin || {};
         if (!d.lieu) erreurs.lieu = 'Le lieu est obligatoire.';
         if (!(d.places > 0)) erreurs.places = 'Nombre de places invalide.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return false; }
-        if (modif) await CH.api.activites.modifier(a.id, d); else await CH.api.activites.creer(d);
+        if (modif) await LG.api.activites.modifier(a.id, d); else await LG.api.activites.creer(d);
         ui.toast(modif ? 'Activité modifiée' + (a.nb_inscrits ? ' : les inscrits sont prévenus en cas de changement de date ou de lieu.' : '.') : 'Activité créée.');
         ctx.naviguer('activites', { onglet: 'a-venir' });
       }
@@ -52,7 +52,7 @@ CH.pages.admin = CH.pages.admin || {};
 
   /* ---------- Inscrits et appel ---------- */
   async function ouvrirAppel(ctx, a) {
-    var inscrits = await CH.api.activites.inscrits(a.id);
+    var inscrits = await LG.api.activites.inscrits(a.id);
     var appelPossible = u.joursAvant(a.date) <= 0 && a.statut !== 'annulee';
     var lignes = inscrits.map(function (i) {
       var suggestion = i.presence || (i.reponse === 'non' && i.justification ? 'E' : '');
@@ -84,7 +84,7 @@ CH.pages.admin = CH.pages.admin || {};
       surValidation: async function (d) {
         var presences = inscrits.map(function (i) { return { membre_id: i.membre_id, presence: d['p-' + i.membre_id] || null }; });
         var manquants = presences.filter(function (p) { return !p.presence; }).length;
-        await CH.api.activites.presences(a.id, { presences: presences });
+        await LG.api.activites.presences(a.id, { presences: presences });
         ui.toast('Appel enregistré' + (manquants ? ' (' + u.pluriel(manquants, 'membre non pointé', 'membres non pointés') + ')' : '') + '.');
         ctx.rafraichir();
       }
@@ -108,12 +108,12 @@ CH.pages.admin = CH.pages.admin || {};
       '<div class="row">' + actions + '</div></article>';
   }
 
-  CH.pages.admin.activites = {
+  LG.pages.admin.activites = {
     titre: 'Activités',
-    autorise: function () { return CH.session.a('activites'); },
+    autorise: function () { return LG.session.a('activites'); },
     rendu: async function (ctx) {
       var onglet = ctx.params.onglet || 'a-venir';
-      cache = await CH.api.activites.liste({ periode: 'toutes' });
+      cache = await LG.api.activites.liste({ periode: 'toutes' });
       var groupes = {
         'a-venir': cache.filter(function (a) { return !a.passee && a.statut !== 'annulee'; }),
         passees: cache.filter(function (a) { return a.passee && a.statut !== 'annulee'; }).reverse(),
@@ -140,13 +140,13 @@ CH.pages.admin = CH.pages.admin || {};
           contenu: '<form class="form" novalidate><p class="text-small">' + u.pluriel(a.nb_inscrits, 'inscrit sera prévenu', 'inscrits seront prévenus') + ' par notification.</p>' +
             ui.champ({ nom: 'motif', label: 'Motif (affiché aux inscrits)', placeholder: 'Ex. Salle indisponible, reportée au mois prochain' }) + '</form>',
           pied: '<button type="button" class="btn btn-outline" data-modal-close>Retour</button><button class="btn btn-danger" data-submit>Annuler l’activité</button>',
-          surValidation: async function (d) { await CH.api.activites.annuler(a.id, d); ui.toast('Activité annulée, inscrits prévenus.'); ctx.rafraichir(); }
+          surValidation: async function (d) { await LG.api.activites.annuler(a.id, d); ui.toast('Activité annulée, inscrits prévenus.'); ctx.rafraichir(); }
         });
       },
       supprimer: async function (b, ctx) {
         var a = trouver(b.dataset.id);
         if (!(await ui.confirmer({ titre: 'Supprimer l’activité', message: 'Supprimer définitivement « ' + a.titre + ' » et ses ' + u.pluriel(a.nb_inscrits, 'inscription') + ' ?\nPour prévenir les inscrits, utilisez plutôt « Annuler ».', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.activites.supprimer(a.id);
+        await LG.api.activites.supprimer(a.id);
         ui.toast('Activité supprimée.');
         ctx.rafraichir();
       }

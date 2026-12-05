@@ -1,5 +1,7 @@
 // Parcours de TOUTES les pages (public, membre, bureau, admin) sur 4 tailles d'écran
 const puppeteer = require('puppeteer-core');
+// Remise à zéro de la base MySQL quand le site utilise le vrai backend
+const { reinitBase } = require('./base-de-donnees');
 // Navigateur utilisé : Edge par défaut (variable NAVIGATEUR pour Chrome)
 const EDGE = process.env.NAVIGATEUR || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 // Adresse du site : lancer d'abord lancer-site.bat (variable SITE pour une autre adresse)
@@ -21,7 +23,7 @@ const ADMIN = ['tableau-de-bord', 'membres', 'membres?onglet=demandes', 'membres
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
   async function connecter(email, mdp) {
     await page.goto(BASE + 'index.html#/connexion', { waitUntil: 'load' });
-    await page.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('clubhub_session'); });
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('legrin_session'); });
     await page.goto(BASE + 'index.html#/connexion', { waitUntil: 'load' }); await pause(500);
     await page.type('input[name=email]', email); await page.type('input[name=mot_de_passe]', mdp);
     await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.click('form[data-form=connexion] [type=submit]')]);
@@ -36,12 +38,13 @@ const ADMIN = ['tableau-de-bord', 'membres', 'membres?onglet=demandes', 'membres
     if (e.w > e.vw + 1) problemes.push(ici + ' | DEBORDEMENT horizontal ' + e.w + ' > ' + e.vw);
     if (capture) await page.screenshot({ path: OUT + '/' + capture + '.png', fullPage: true });
   }
+  reinitBase();
   await page.goto(BASE + 'index.html', { waitUntil: 'load' });
   await page.evaluate(() => localStorage.clear());
   let nb = 0;
   for (const [nom, w, h, mobile] of ECRANS) {
     await page.setViewport({ width: w, height: h, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
-    await page.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('clubhub_session'); });
+    await page.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('legrin_session'); });
     for (const r of PUBLIC) { await verifier('index.html', r, nom === 'iphone' ? 'p_' + r.replace(/[?=]/g, '_') : null); nb++; }
     await connecter('membre@club.ci', 'membre123');
     for (const r of MEMBRE) { await verifier('membre.html', r, null); nb++; }

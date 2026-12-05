@@ -1,33 +1,33 @@
 /* =====================================================================
-   ClubHub · shell.js
+   Le Grin · shell.js
    Rôle : la « coquille » des espaces connectés (membre et admin).
    - ordinateur : menu latéral bleu nuit toujours visible
    - téléphone / tablette : menu coulissant (bouton ☰) + barre d'onglets
      en bas de l'écran avec les rubriques principales
    - barre du haut : titre de la page, mode sombre, cloche (compteur)
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
-CH.shell = (function () {
+LG.shell = (function () {
   'use strict';
-  var u = CH.u, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
+  var u = LG.u, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
   var conf = null;
 
   // Logo : image choisie dans les paramètres, sinon le logo dessiné
   function logo() {
-    var p = CH.parametres || {};
-    return '<span class="brand-mark">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : CH.logoSVG()) + '</span>';
+    var p = LG.parametres || {};
+    return '<span class="brand-mark">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : LG.logoSVG()) + '</span>';
   }
 
   // o : { espace: 'membre' | 'admin', menu: [{ id, libelle, icone, permission, compteur }], barreBas: [ids], utilisateur, cloche: { lien, compteur } }
   function monter(o) {
     conf = o;
     var utilisateur = o.utilisateur;
-    var visibles = o.menu.filter(function (m) { return !m.permission || CH.session.a(m.permission); });
+    var visibles = o.menu.filter(function (m) { return !m.permission || LG.session.a(m.permission); });
     conf.visibles = visibles;
     var nomEspace = o.espace === 'membre' ? 'Espace membre' : (utilisateur.role === 'admin' ? 'Administration' : 'Espace bureau');
     var bascule = '';
-    if (o.espace === 'membre' && CH.session.estBureau()) bascule = '<a class="nav-link sidebar-switch" href="admin.html">' + ic('mallette') + '<span>Espace bureau</span></a>';
+    if (o.espace === 'membre' && LG.session.estBureau()) bascule = '<a class="nav-link sidebar-switch" href="admin.html">' + ic('mallette') + '<span>Espace bureau</span></a>';
     if (o.espace === 'admin' && utilisateur.role === 'membre') bascule = '<a class="nav-link sidebar-switch" href="membre.html">' + ic('utilisateur') + '<span>Mon espace membre</span></a>';
 
     var lienMenu = function (m) {
@@ -39,12 +39,12 @@ CH.shell = (function () {
     var html =
       '<div class="app" id="app-shell">' +
         '<aside class="sidebar" id="menu-lateral" aria-label="Menu principal">' +
-          '<div class="sidebar-head"><a class="brand" href="index.html">' + logo() + '<span class="brand-name">' + esc((CH.parametres && CH.parametres.nom) || 'ClubHub') + '</span></a>' +
+          '<div class="sidebar-head"><a class="brand" href="index.html">' + logo() + '<span class="brand-name">' + esc((LG.parametres && LG.parametres.nom) || 'Le Grin') + '</span></a>' +
           '<button type="button" class="btn btn-ghost btn-icon sidebar-close" data-shell="fermer-menu" aria-label="Fermer le menu">' + ic('fermer') + '</button></div>' +
           '<div class="sidebar-space">' + esc(nomEspace) + '</div>' +
           '<nav class="sidebar-nav">' + visibles.map(lienMenu).join('') + '</nav>' +
           '<div class="sidebar-foot">' + bascule +
-            '<div class="sidebar-user">' + CH.ui.avatar(utilisateur, 'sm') + '<div><b>' + esc(u.nomComplet(utilisateur)) + '</b><small>' + esc(utilisateur.role === 'admin' ? 'Administrateur' : (utilisateur.poste || 'Membre')) + '</small></div></div>' +
+            '<div class="sidebar-user">' + LG.ui.avatar(utilisateur, 'sm') + '<div><b>' + esc(u.nomComplet(utilisateur)) + '</b><small>' + esc(utilisateur.role === 'admin' ? 'Administrateur' : (utilisateur.poste || 'Membre')) + '</small></div></div>' +
             '<button type="button" class="nav-link" data-shell="deconnexion">' + ic('sortie') + '<span>Se déconnecter</span></button>' +
           '</div>' +
         '</aside>' +
@@ -53,7 +53,7 @@ CH.shell = (function () {
           '<header class="topbar">' +
             '<button type="button" class="btn btn-ghost btn-icon topbar-menu" data-shell="ouvrir-menu" aria-label="Ouvrir le menu" aria-controls="menu-lateral" aria-expanded="false">' + ic('menu') + '</button>' +
             '<div class="topbar-title"><h1 id="titre-page">' + esc(nomEspace) + '</h1></div>' +
-            '<div class="topbar-actions">' + CH.ui.boutonTheme() +
+            '<div class="topbar-actions">' + LG.ui.boutonTheme() +
               (o.cloche ? '<a class="btn btn-ghost btn-icon bell" href="' + o.cloche.lien + '" aria-label="' + esc(o.cloche.libelle) + '" title="' + esc(o.cloche.libelle) + '">' + ic('cloche') + '<span class="count" data-compteur="' + o.cloche.compteur + '" hidden></span></a>' : '') +
             '</div>' +
           '</header>' +
@@ -70,7 +70,7 @@ CH.shell = (function () {
 
     document.getElementById('app').innerHTML = html;
     document.body.classList.add('has-bottomnav');
-    CH.ui.initTheme();
+    LG.ui.initTheme();
     brancherEvenements();
     return document.getElementById('contenu');
   }
@@ -84,8 +84,8 @@ CH.shell = (function () {
         if (action === 'ouvrir-menu') ouvrirMenu(true);
         if (action === 'fermer-menu') ouvrirMenu(false);
         if (action === 'deconnexion') {
-          CH.ui.confirmer({ titre: 'Se déconnecter', message: 'Voulez-vous vraiment vous déconnecter ?', bouton: 'Se déconnecter' })
-            .then(function (ok) { if (ok) CH.session.deconnecter(); });
+          LG.ui.confirmer({ titre: 'Se déconnecter', message: 'Voulez-vous vraiment vous déconnecter ?', bouton: 'Se déconnecter' })
+            .then(function (ok) { if (ok) LG.session.deconnecter(); });
         }
         return;
       }
@@ -120,7 +120,7 @@ CH.shell = (function () {
     if (enCours) return;
     enCours = true;
     try {
-      var c = await CH.api.compteurs();
+      var c = await LG.api.compteurs();
       u.$$('[data-compteur]').forEach(function (el) {
         var n = c[el.dataset.compteur] || 0;
         el.textContent = n > 99 ? '99+' : n;

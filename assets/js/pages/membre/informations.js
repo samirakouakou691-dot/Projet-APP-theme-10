@@ -1,15 +1,15 @@
 /* =====================================================================
-   ClubHub · Espace membre · Informations de l'association
+   Le Grin · Espace membre · Informations de l'association
    Onglets : Annonces, Réunions, Comptes rendus, Documents (règlement,
    statuts, PV), Bureau et membres (annuaire avec recherche).
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.membre = CH.pages.membre || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.membre = LG.pages.membre || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
   var cache = { cr: [], docs: [], annuaire: [] };
   var ONGLETS = [
     { id: 'annonces', libelle: 'Annonces' }, { id: 'reunions', libelle: 'Réunions' }, { id: 'comptes-rendus', libelle: 'Comptes rendus' },
@@ -22,14 +22,14 @@ CH.pages.membre = CH.pages.membre || {};
       (m.poste && m.poste !== 'Membre' ? ui.badge(m.poste, 'info') : '') + '</div>';
   }
 
-  CH.pages.membre.informations = {
+  LG.pages.membre.informations = {
     titre: 'Informations',
     rendu: async function (ctx) {
       var onglet = ctx.params.onglet || 'annonces';
       var html = ui.onglets(ONGLETS, onglet, function (id) { return ctx.lien('informations', { onglet: id }); });
 
       if (onglet === 'reunions') {
-        var reunions = await CH.api.reunions.liste();
+        var reunions = await LG.api.reunions.liste();
         var aVenir = reunions.filter(function (r) { return !u.estPassee(r.date); }).reverse();
         var passees = reunions.filter(function (r) { return u.estPassee(r.date); });
         var ligne = function (r) {
@@ -41,7 +41,7 @@ CH.pages.membre = CH.pages.membre || {};
       }
 
       if (onglet === 'comptes-rendus') {
-        cache.cr = await CH.api.comptesRendus.liste();
+        cache.cr = await LG.api.comptesRendus.liste();
         return html + ui.carte('Comptes rendus de réunion', cache.cr.length ? '<div class="list">' + cache.cr.map(function (c) {
           return '<div class="list-item"><span class="stat-icon tone-primary">' + ic('presse') + '</span><div class="list-main"><div class="list-title">' + esc(c.titre) + '</div><div class="list-sub">' + esc(u.formatDate(c.date, 'long')) + ' · ' + esc(u.tronquer(c.contenu.replace(/\n/g, ' '), 80)) + '</div></div>' +
             '<button type="button" class="btn btn-outline btn-sm" data-action="lire" data-id="' + c.id + '">' + ic('oeil', 'ico-sm') + 'Lire</button></div>';
@@ -49,12 +49,12 @@ CH.pages.membre = CH.pages.membre || {};
       }
 
       if (onglet === 'documents') {
-        cache.docs = await CH.api.documents.liste();
-        return html + ui.carte('Règlement, statuts et procès-verbaux', CH.commun.listeDocuments(cache.docs, false), { icone: 'fichier' });
+        cache.docs = await LG.api.documents.liste();
+        return html + ui.carte('Règlement, statuts et procès-verbaux', LG.commun.listeDocuments(cache.docs, false), { icone: 'fichier' });
       }
 
       if (onglet === 'annuaire') {
-        cache.annuaire = await CH.api.annuaire();
+        cache.annuaire = await LG.api.annuaire();
         var bureau = cache.annuaire.filter(function (m) { return m.poste && m.poste !== 'Membre'; });
         return html + ui.carte('Le bureau', '<div class="grid-3">' + bureau.map(function (m) {
           var wa = String(m.telephone || '').replace(/\D/g, '');
@@ -67,15 +67,15 @@ CH.pages.membre = CH.pages.membre || {};
             '<div class="list" id="annuaire">' + cache.annuaire.map(ligneMembre).join('') + '</div><p class="text-small text-muted mt-2" id="annuaire-vide" hidden>Aucun membre ne correspond.</p>', { icone: 'utilisateurs' });
       }
 
-      var annonces = await CH.api.annonces.liste();
+      var annonces = await LG.api.annonces.liste();
       return html + (annonces.length ? '<div class="grid-2">' + annonces.map(function (a) {
         return '<article class="card stack-s"><div class="row-between"><span class="text-xs text-muted">' + esc(u.formatDate(a.date, 'long')) + ' · ' + esc(a.auteur) + '</span>' +
           (a.publique ? ui.badge('Publique', 'neutral') : ui.badge('Réservée aux membres', 'info')) + '</div><h3>' + esc(a.titre) + '</h3><p class="text-muted pre-line">' + esc(a.texte) + '</p></article>';
       }).join('') + '</div>' : ui.carte('', ui.vide('Aucune annonce pour le moment.', 'megaphone')));
     },
     actions: {
-      lire: function (b) { var c = cache.cr.filter(function (x) { return String(x.id) === b.dataset.id; })[0]; if (c) CH.commun.ouvrirLecture(c.titre, 'Réunion du ' + u.formatDate(c.date, 'long'), c.contenu); },
-      'telecharger-doc': function (b) { var d = cache.docs.filter(function (x) { return String(x.id) === b.dataset.id; })[0]; if (d) CH.commun.telechargerDocument(d); }
+      lire: function (b) { var c = cache.cr.filter(function (x) { return String(x.id) === b.dataset.id; })[0]; if (c) LG.commun.ouvrirLecture(c.titre, 'Réunion du ' + u.formatDate(c.date, 'long'), c.contenu); },
+      'telecharger-doc': function (b) { var d = cache.docs.filter(function (x) { return String(x.id) === b.dataset.id; })[0]; if (d) LG.commun.telechargerDocument(d); }
     },
     saisies: {
       filtrer: function (champ) {

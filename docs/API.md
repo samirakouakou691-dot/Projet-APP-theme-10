@@ -1,6 +1,8 @@
-# Contrat d'API ClubHub (frontend ↔ backend)
+# Contrat d'API du Grin (frontend ↔ backend)
 
 Ce document dit **exactement** ce que le frontend envoie et attend. Si le backend le respecte, il suffit de changer deux lignes dans `assets/js/config.js` et le site marche avec les vraies données, sans toucher aux pages.
+
+> **Depuis la v1.1, ce contrat est appliqué par le backend PHP + MySQL du dossier `backend/`** (installation et fonctionnement : [BACKEND.md](BACKEND.md)). Vérification automatique : `node tests/api.js`.
 
 > **Référence exécutable** : `assets/js/api/mock-server.js` est un faux serveur qui applique toutes ces règles dans le navigateur. En cas de doute sur un calcul ou un contrôle, le code de ce fichier fait foi.
 > **Liste des appels** : `assets/js/api/api.js` (une fonction = une route).
@@ -11,7 +13,7 @@ Ce document dit **exactement** ce que le frontend envoie et attend. Si le backen
 
 | Sujet | Règle |
 |---|---|
-| Adresse de base | `CH.config.apiBaseUrl`, par exemple `http://localhost:8000/api` |
+| Adresse de base | `LG.config.apiBaseUrl` : `api` (adresse relative, le site et l'API sont servis par le même serveur) |
 | Format | JSON en UTF-8 (envoi de fichier : `multipart/form-data`) |
 | Authentification | En-tête `Authorization: Bearer <jeton>` sur toutes les routes sauf `/auth/connexion`, `/auth/adhesion`, `/auth/mot-de-passe-oublie`, `/auth/reinitialiser` et `/public/*` |
 | Succès | Code 200 ou 201, **le corps contient directement la donnée** (objet ou tableau), sans enveloppe |
@@ -20,7 +22,8 @@ Ce document dit **exactement** ce que le frontend envoie et attend. Si le backen
 | Montants | Nombres entiers en FCFA (`5000`), jamais de texte |
 | Identifiants | Nombres entiers |
 | GET avec filtres | En paramètres d'URL : `/membres?statut=actif&q=aya` (paramètre vide = ignoré) |
-| CORS | Autoriser l'origine du frontend, les en-têtes `Authorization` et `Content-Type`, et les méthodes GET, POST, PUT, DELETE |
+| CORS | Inutile tant que le site et l'API sont sur la même adresse. Sinon, lister l'adresse du site dans `ORIGINES_AUTORISEES` (`backend/.env`) |
+| Fichiers | Photos, logo et documents : adresse **relative** au site, par exemple `uploads/photos/3f9a….jpg` |
 
 ### Codes d'erreur utilisés par le frontend
 
@@ -50,11 +53,14 @@ Exemple de 422 :
 
 ---
 
-## 3. Modèle de données (tables conseillées)
+## 3. Modèle de données
+
+Création exacte des tables : `backend/database/01_structure.sql` (28 tables, avec en plus `sessions`, `tentatives_connexion`, `reinitialisations`, `sauvegardes` et `envois_simules` pour le fonctionnement interne).
+
 
 **utilisateurs** : `id`, `numero` (ex. `ADH-0007`, attribué à la validation), `nom`, `prenoms`, `email` (unique), `telephone`, `mot_de_passe` (**haché** : bcrypt ou `password_hash`), `role`, `poste`, `statut` (`attente` | `actif` | `suspendu` | `radie`), `date_adhesion`, `date_demande`, `photo` (URL), `motivation`, `preferences` (JSON : `rappels_email`, `rappels_sms`)
 **utilisateur_permissions** (`utilisateur_id`, `permission`) · **groupes** (`id`, `nom`, `description`) · **utilisateur_groupes** (`utilisateur_id`, `groupe_id`)
-**activites** : `id`, `titre`, `description`, `date`, `heure`, `lieu`, `places`, `publique`, `statut` (`prevue` | `annulee`), `motif_annulation`, `cotisation_id`
+**activites** : `id`, `titre`, `description`, `date`, `heure`, `lieu`, `places`, `publique`, `statut` (`prevue` | `annulee`), `motif_annulation`. La cotisation d'une activité payante n'est pas une colonne : c'est la cotisation dont `activite_id` vaut l'id de l'activité (évite une double référence entre les deux tables).
 **inscriptions** : `activite_id`, `membre_id`, `date`, `reponse` (`oui` | `non` | `peut_etre` | null), `justification`, `presence` (`P` | `A` | `E` | null)
 **cotisations** : `id`, `libelle`, `montant`, `echeance`, `periode`, `activite_id` (null = tous les membres actifs)
 **paiements** : `id`, `membre_id`, `membre_nom` (copié : le reçu reste lisible si le membre est supprimé), `cotisation_id`, `montant`, `mode`, `date`, `reference`, `numero_recu` (unique, ex. `REC-2026-0012`), `enregistre_par`
@@ -62,7 +68,7 @@ Exemple de 422 :
 **annonces** : `id`, `titre`, `texte`, `date`, `publique`, `auteur`
 **reunions** : `id`, `titre`, `date`, `heure`, `lieu`, `ordre_du_jour`, `cible` (`tous` | `bureau`), `convoquee_le`
 **comptes_rendus** : `id`, `reunion_id`, `titre`, `date`, `contenu`, `publie_le`
-**documents** : `id`, `nom`, `categorie`, `type` (extension), `taille` (octets), `date`, `url`
+**documents** : `id`, `nom`, `categorie`, `type` (extension), `taille` (octets), `date`, `fichier` (chemin enregistré ; l'API renvoie `url`)
 **taches** : `id`, `titre`, `responsable_id`, `echeance`, `fait`, `reunion_id`
 **messages** : `id`, `auteur_id` (null si visiteur), `nom`, `email`, `telephone`, `sujet`, `texte`, `date`, `source` (`membre` | `contact`), `reponse`, `date_reponse`, `repondu_par`
 **sondages** : `id`, `question`, `date_fin`, `ferme`, `cree_le` · **sondage_options** (`id`, `sondage_id`, `libelle`) · **votes** (`sondage_id`, `membre_id`, `option_id`, unique par membre)
@@ -101,7 +107,7 @@ Légende des droits : **public** = sans connexion · **connecté** = tout compte
 | POST | `/auth/deconnexion` | connecté | | `{ ok: true }` |
 | GET | `/auth/moi` | connecté | | `utilisateur` (sans mot de passe) |
 | POST | `/auth/adhesion` | public | `{ nom, prenoms, email, telephone, mot_de_passe, motivation }` | `{ message }`, compte créé en `attente` |
-| POST | `/auth/mot-de-passe-oublie` | public | `{ email }` | `{ message }` |
+| POST | `/auth/mot-de-passe-oublie` | public | `{ email }` | `{ message }` (+ `lien_demo` si `MODE_DEMO=1`) |
 | POST | `/auth/reinitialiser` | public | `{ jeton, mot_de_passe }` | `{ message }` |
 
 `utilisateur` : `{ id, numero, nom, prenoms, email, telephone, role, poste, statut, date_adhesion, date_demande, groupes: [ids], permissions: [], photo, motivation, preferences }`
@@ -110,7 +116,7 @@ Légende des droits : **public** = sans connexion · **connecté** = tout compte
 
 | Méthode | Chemin | Réponse |
 |---|---|---|
-| GET | `/public/parametres` | `parametres` |
+| GET | `/public/parametres` | `parametres` + `mode_demo` (vrai si `MODE_DEMO=1` : le site affiche les comptes de démo et signale les paiements simulés) |
 | GET | `/public/accueil` | `{ parametres, chiffres: { membres, activites, annees, commissions }, activites: [3 activités publiques à venir], annonces: [3 annonces publiques], bureau: [{ id, nom, prenoms, poste, photo }] }` |
 | GET | `/public/activites` | `{ a_venir: [activite], passees: [activite] }` (publiques, non annulées) |
 | GET | `/public/annonces` | `[annonce]` publiques |
@@ -163,7 +169,7 @@ Légende des droits : **public** = sans connexion · **connecté** = tout compte
 | GET | `/admin/tableau-de-bord` | bureau | `{ membres: {actifs, attente, suspendus, radies, total}, finances: {recettes, depenses, solde, attendu, encaisse, taux}, par_mois: [{mois:'2026-11', recettes, depenses, solde}] (6 derniers mois), presences: {P, A, E}, activites_a_venir: [activite], impayes: {nombre, en_retard, montant}, messages_non_repondus, derniers_paiements: [paiement], journal: [6 dernières lignes] }` |
 | GET | `/membres?q=&statut=&groupe=` | membres | `[utilisateur]` (rôle membre) |
 | GET | `/membres/:id` | membres | `utilisateur` + `cotisations` (situation), `paiements`, `activites` (nombre) |
-| POST | `/membres` | membres | `{ nom, prenoms, email, telephone, poste, groupes, permissions }` → `utilisateur` (statut `actif`, numéro attribué, invitation envoyée par e-mail) |
+| POST | `/membres` | membres | `{ nom, prenoms, email, telephone, poste, groupes, permissions }` → `utilisateur` (statut `actif`, numéro attribué, invitation envoyée par e-mail ; + `mot_de_passe_temporaire` si `MODE_DEMO=1`) |
 | PUT | `/membres/:id` | membres | mêmes champs ; `permissions` pris en compte seulement si l'auteur a `administration` |
 | PUT | `/membres/:id/statut` | membres | `{ statut, motif }` → `utilisateur` (validation : numéro + date d'adhésion + notification) |
 | DELETE | `/membres/:id` | membres | `{ ok }` |
@@ -216,9 +222,10 @@ Légende des droits : **public** = sans connexion · **connecté** = tout compte
 
 ---
 
-## 6. Brancher le vrai backend
+## 6. Brancher le backend
 
-1. Dans `assets/js/config.js` : `apiMode: 'http'` et `apiBaseUrl: 'https://votre-serveur/api'`.
-2. Dans les trois fichiers HTML (`index.html`, `membre.html`, `admin.html`), ajouter l'adresse du serveur dans `connect-src` de la balise Content-Security-Policy si elle n'est pas couverte.
-3. Mettre `afficherComptesDemo: false` pour la mise en ligne.
-4. Tester avec les mêmes scénarios que `docs/TESTS.md`.
+Le backend PHP fourni est déjà branché (`apiMode: 'http'`, `apiBaseUrl: 'api'` dans `assets/js/config.js`).
+
+- **Revenir à la démo sans serveur** (double-clic sur `index.html`, sans WampServer) : `apiMode: 'mock'`.
+- **Utiliser un autre backend** (par exemple sur une autre adresse) : mettre son adresse dans `apiBaseUrl`, l'ajouter dans `connect-src` de la Content-Security-Policy des trois fichiers HTML, et vérifier les mêmes scénarios que `docs/TESTS.md`.
+- **Mise en ligne** : `MODE_DEMO=0` dans `backend/.env` (les comptes de démo disparaissent alors d'eux-mêmes de la page de connexion). Détails : [BACKEND.md](BACKEND.md), section 7.

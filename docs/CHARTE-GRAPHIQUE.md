@@ -1,4 +1,4 @@
-# Charte graphique ClubHub (site + PowerPoint)
+# Charte graphique du Grin (site + PowerPoint)
 
 Le site et le PowerPoint de la soutenance utilisent **la même palette** : le jury voit une seule identité visuelle.
 
@@ -40,9 +40,16 @@ Fonds pâles assortis : bleu `#E8EEFA`, orange `#FFF3DC`, vert `#E3F4EC`, rouge 
 - Sur le site, la police est rangée dans `assets/fonts/` : elle s'affiche même sans internet.
 - Pour le PowerPoint : installer Poppins sur l'ordinateur de la présentation (fonts.google.com/specimen/Poppins). Sinon, utiliser **Segoe UI**, présente sur tous les Windows.
 
+## Le nom
+
+**Le Grin** : en Côte d'Ivoire et en Afrique de l'Ouest, le grin est le groupe d'amis qui se retrouve régulièrement, souvent autour du thé, et où chacun met sa part pour le thé et le sucre. C'est exactement l'esprit d'une association étudiante : se retrouver, s'entraider, cotiser ensemble.
+Slogan : **« On est ensemble »**, l'expression ivoirienne de la solidarité.
+
+À l'écrit, le nom garde son article : « Bienvenue au Grin », « les membres du Grin » (le site fait cet accord tout seul).
+
 ## Logo
 
-Carré arrondi bleu nuit, trois points blancs (les membres) reliés à un point orange central (l'association). Fichier : `assets/img/favicon.svg` (vectoriel, s'agrandit sans flou).
+Carré arrondi bleu nuit, trois points blancs (les membres) réunis autour d'un point orange central, comme un grin autour du thé. Fichier : `assets/img/favicon.svg` (vectoriel, s'agrandit sans flou).
 
 ## Conseils pour le PowerPoint
 

@@ -1,17 +1,17 @@
 /* =====================================================================
-   ClubHub · ui.js
-   Rôle : interface commune (CH.ui).
+   Le Grin · ui.js
+   Rôle : interface commune (LG.ui).
    1) Messages éphémères (toasts), fenêtres (modales), confirmations
    2) Composants HTML réutilisables : carte, badge, avatar, champ,
       tableau, onglets, état vide...
    3) Graphiques SVG simples, QR code, impression
-   Tous les textes venant des données passent par CH.u.esc().
+   Tous les textes venant des données passent par LG.u.esc().
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
-CH.ui = (function () {
+LG.ui = (function () {
   'use strict';
-  var u = CH.u, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
+  var u = LG.u, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
   var compteurId = 0;
   function nouvelId(prefixe) { compteurId += 1; return (prefixe || 'el') + '-' + compteurId; }
 
@@ -189,11 +189,11 @@ CH.ui = (function () {
   function badge(texte, ton, icone) {
     return '<span class="badge badge-' + (ton || 'neutral') + '">' + (icone ? ic(icone, 'ico-sm') : '') + esc(texte) + '</span>';
   }
-  function badgeStatut(statut) { var s = CH.constantes.STATUTS[statut] || { libelle: statut, ton: 'neutral' }; return badge(s.libelle, s.ton); }
-  function badgeEtat(etat) { var s = CH.constantes.ETATS_COTISATION[etat] || { libelle: etat, ton: 'neutral' }; return badge(s.libelle, s.ton); }
+  function badgeStatut(statut) { var s = LG.constantes.STATUTS[statut] || { libelle: statut, ton: 'neutral' }; return badge(s.libelle, s.ton); }
+  function badgeEtat(etat) { var s = LG.constantes.ETATS_COTISATION[etat] || { libelle: etat, ton: 'neutral' }; return badge(s.libelle, s.ton); }
   function badgePresence(code) {
     if (!code) return badge('Non pointé', 'neutral');
-    var p = CH.constantes.PRESENCES[code]; return badge(p.libelle, p.ton);
+    var p = LG.constantes.PRESENCES[code]; return badge(p.libelle, p.ton);
   }
 
   function avatar(personne, taille) {
@@ -393,7 +393,7 @@ CH.ui = (function () {
     var actuel = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     var nouveau = actuel === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', nouveau);
-    try { localStorage.setItem('clubhub_theme', nouveau); } catch (e) { /* stockage bloqué */ }
+    try { localStorage.setItem('legrin_theme', nouveau); } catch (e) { /* stockage bloqué */ }
     u.$$('[data-ui="theme"]').forEach(majBoutonTheme);
   }
   function majBoutonTheme(b) {

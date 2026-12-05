@@ -1,10 +1,10 @@
 /* =====================================================================
-   ClubHub · icons.js
+   Le Grin · icons.js
    Rôle : les icônes du site, dessinées au trait (SVG 24 x 24), style
-   proche de « Feather ». Utilisation : CH.icone('accueil')
-   ou CH.icone('accueil', 'ico-sm') pour une petite taille.
+   proche de « Feather ». Utilisation : LG.icone('accueil')
+   ou LG.icone('accueil', 'ico-sm') pour une petite taille.
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
 (function () {
   'use strict';
@@ -81,13 +81,13 @@ window.CH = window.CH || {};
   };
 
   // Renvoie le code SVG d'une icône (aria-hidden : décoratif, le texte voisin porte le sens)
-  CH.icone = function (nom, classe) {
+  LG.icone = function (nom, classe) {
     var d = P[nom] || P.info;
     return '<svg class="ico ' + (classe || '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>';
   };
 
   // Logo de l'association (moyeu orange relié à trois membres)
-  CH.logoSVG = function () {
+  LG.logoSVG = function () {
     return '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">' +
       '<rect width="40" height="40" rx="11" fill="#14213D"/>' +
       '<path d="M20 20L11 12M20 20L29 12M20 20V31" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>' +

@@ -1,23 +1,50 @@
 @echo off
 REM =====================================================================
-REM  ClubHub : lance un petit serveur web local pour tester le site,
-REM  sur cet ordinateur ET sur un telephone connecte au meme Wi-Fi.
-REM  Necessite Python (deja installe sur ce PC).
+REM  Le Grin : lance le site ET le backend PHP sur cet ordinateur,
+REM  accessible aussi depuis un telephone connecte au meme Wi-Fi.
+REM  Necessite WampServer DEMARRE (icone verte) pour la base MySQL.
 REM  Pour arreter : fermer cette fenetre.
 REM =====================================================================
 chcp 65001 >nul
 cd /d "%~dp0"
 
-where python >nul 2>nul
+REM --- Trouver PHP (celui du PATH, sinon celui de WampServer) ---
+set "PHP=php"
+where php >nul 2>nul
 if errorlevel 1 (
-  echo Python est introuvable. Installez-le depuis python.org puis relancez.
+  for /d %%d in ("C:\wamp64\bin\php\php8*") do if exist "%%d\php.exe" set "PHP=%%d\php.exe"
+)
+"%PHP%" -v >nul 2>nul
+if errorlevel 1 (
+  echo PHP est introuvable. Installez WampServer puis relancez.
   pause
   exit /b 1
 )
 
+REM --- Verifier que MySQL tourne et que la base est installee ---
+"%PHP%" backend\outils\installer.php --verifier
+if errorlevel 3 goto base_absente
+if errorlevel 1 (
+  echo.
+  pause
+  exit /b 1
+)
+goto lancer
+
+:base_absente
+echo.
+choice /c ON /m "   Installer la base maintenant (donnees de demonstration)"
+if errorlevel 2 exit /b 1
+"%PHP%" backend\outils\installer.php
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
+
+:lancer
 echo.
 echo  ============================================================
-echo    ClubHub - serveur de test
+echo    Le Grin - site + backend PHP/MySQL
 echo  ============================================================
 echo.
 echo    Sur cet ordinateur :  http://localhost:8080
@@ -32,4 +59,4 @@ echo    Laissez cette fenetre ouverte pendant les tests.
 echo  ============================================================
 echo.
 start "" "http://localhost:8080"
-python -m http.server 8080 --bind 0.0.0.0
+"%PHP%" -d upload_max_filesize=6M -d post_max_size=8M -S 0.0.0.0:8080 serveur.php

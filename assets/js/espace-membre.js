@@ -1,5 +1,5 @@
 /* =====================================================================
-   ClubHub · espace-membre.js
+   Le Grin · espace-membre.js
    Rôle : démarrage de membre.html.
    1) vérifie la session (sinon retour à la connexion)
    2) charge les paramètres de l'association
@@ -18,17 +18,17 @@
 
   async function demarrer() {
     try {
-      var utilisateur = await CH.session.proteger('membre');
+      var utilisateur = await LG.session.proteger('membre');
       if (!utilisateur) return;                                    // redirection en cours
-      CH.parametres = await CH.api.public.parametres();
-      var conteneur = CH.shell.monter({
+      LG.parametres = await LG.api.public.parametres();
+      var conteneur = LG.shell.monter({
         espace: 'membre', menu: MENU, barreBas: ['accueil', 'cotisations', 'activites', 'communication'], utilisateur: utilisateur,
         cloche: { lien: '#/communication?onglet=notifications', compteur: 'notifications', libelle: 'Mes notifications' }
       });
-      CH.router.demarrer({ pages: CH.pages.membre, defaut: 'accueil', conteneur: conteneur, avant: CH.shell.activer });
+      LG.router.demarrer({ pages: LG.pages.membre, defaut: 'accueil', conteneur: conteneur, avant: LG.shell.activer });
     } catch (err) {
       console.error(err);
-      document.getElementById('app').innerHTML = '<div class="container auth">' + CH.ui.blocErreur(err) + '</div>';
+      document.getElementById('app').innerHTML = '<div class="container auth">' + LG.ui.blocErreur(err) + '</div>';
     }
   }
   demarrer();

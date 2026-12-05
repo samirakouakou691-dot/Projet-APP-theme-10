@@ -11,3 +11,15 @@ desktop.ini
 # Journaux et secrets éventuels
 *.log
 .env
+
+# Backend : sauvegardes, journal d'erreurs et réglages locaux (privés)
+backend/stockage/
+backend/.env
+
+# Fichiers envoyés par les membres (photos, logo, documents) : jamais sur GitHub.
+# Seuls les PDF de démonstration et les fichiers .gitkeep sont gardés.
+uploads/photos/*
+uploads/logos/*
+uploads/documents/*
+!uploads/*/.gitkeep
+!uploads/documents/demo-*.pdf

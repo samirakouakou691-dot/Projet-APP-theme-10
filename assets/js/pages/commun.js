@@ -1,14 +1,14 @@
 /* =====================================================================
-   ClubHub · pages/commun.js
+   Le Grin · pages/commun.js
    Rôle : morceaux d'interface utilisés à la fois par l'espace membre et
    par l'administration : reçu de paiement, carte de membre, lecture
    d'un compte rendu, téléchargement d'un document, échéances.
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
-CH.commun = (function () {
+LG.commun = (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
 
   // Adresse de la page publique qui vérifie une carte (cible du QR code)
   function urlVerification(numero) {
@@ -18,7 +18,7 @@ CH.commun = (function () {
 
   // Reçu de paiement (imprimable)
   function recu(p) {
-    var nomAsso = (CH.parametres && CH.parametres.nom) || 'ClubHub';
+    var nomAsso = (LG.parametres && LG.parametres.nom) || 'Le Grin';
     return '<div class="receipt" data-zone="recu">' +
       '<div class="receipt-head"><div><small>Reçu de paiement · ' + esc(nomAsso) + '</small><b>' + esc(p.numero_recu) + '</b></div>' + ui.badge('Payé', 'success', 'valider') + '</div>' +
       '<div class="receipt-body">' +
@@ -45,9 +45,9 @@ CH.commun = (function () {
 
   // Carte de membre avec QR code de vérification
   function carteMembre(x) {
-    var p = CH.parametres || {};
+    var p = LG.parametres || {};
     return '<div class="member-card" data-zone="carte">' +
-      '<div class="member-card-top"><span>Carte de membre</span><span>' + esc(p.nom || 'ClubHub') + '</span></div>' +
+      '<div class="member-card-top"><span>Carte de membre</span><span>' + esc(p.nom || 'Le Grin') + '</span></div>' +
       '<div class="member-card-body">' + ui.qr(urlVerification(x.numero)) +
         '<div class="list-main"><div class="member-card-name">' + esc(u.nomComplet(x)) + '</div><div class="member-card-num">N° ' + esc(x.numero || 'en attente') + '</div>' +
         '<div class="mt-1">' + ui.badgeStatut(x.statut) + '</div></div></div>' +
@@ -99,7 +99,7 @@ CH.commun = (function () {
 
   // Indique la page de démo (bandeau discret) quand le site tourne sans backend
   function bandeauDemo() {
-    if (CH.config.apiMode !== 'mock') return '';
+    if (LG.config.apiMode !== 'mock') return '';
     return '<div class="alert alert-info text-small no-print">' + ic('info') + '<span class="alert-text">Mode démonstration : données fictives enregistrées dans ce navigateur uniquement.</span></div>';
   }
 

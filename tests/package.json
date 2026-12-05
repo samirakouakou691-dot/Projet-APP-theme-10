@@ -1,9 +1,10 @@
 {
-  "name": "clubhub-tests",
+  "name": "legrin-tests",
   "private": true,
-  "description": "Tests automatisés du frontend ClubHub : toutes les pages sur 4 tailles d'écran + scénarios de bout en bout",
+  "description": "Tests automatisés du Grin : API du backend, toutes les pages sur 4 tailles d'écran, scénarios de bout en bout",
   "scripts": {
     "test": "node toutes-pages.js && node scenarios.js",
+    "api": "node api.js",
     "pages": "node toutes-pages.js",
     "scenarios": "node scenarios.js"
   },

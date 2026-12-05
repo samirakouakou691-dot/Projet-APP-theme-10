@@ -1,16 +1,16 @@
 /* =====================================================================
-   ClubHub · Espace membre · Activités
+   Le Grin · Espace membre · Activités
    Onglets : À venir (s'inscrire, répondre présent/absent, justifier une
    absence), Mes inscriptions, Mes participations passées (pointage).
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.membre = CH.pages.membre || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.membre = LG.pages.membre || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
-  var R = CH.constantes.REPONSES;
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
+  var R = LG.constantes.REPONSES;
   var cache = [];
 
   function carte(a) {
@@ -48,12 +48,12 @@ CH.pages.membre = CH.pages.membre || {};
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(a.titre) + '&dates=' + debut + '/' + fin + '&location=' + encodeURIComponent(a.lieu) + '&details=' + encodeURIComponent(a.description || '');
   }
 
-  CH.pages.membre.activites = {
+  LG.pages.membre.activites = {
     titre: 'Activités',
     rendu: async function (ctx) {
       var onglet = ctx.params.onglet || 'a-venir';
       var passees = onglet === 'passees';
-      cache = await CH.api.activites.liste({ periode: passees ? 'passees' : 'a_venir' });
+      cache = await LG.api.activites.liste({ periode: passees ? 'passees' : 'a_venir' });
       var mes = cache.filter(function (a) { return a.mon_inscription; });
       var html = ui.onglets([
         { id: 'a-venir', libelle: 'À venir' }, { id: 'mes', libelle: 'Mes inscriptions', compte: passees ? 0 : mes.length }, { id: 'passees', libelle: 'Mes participations' }
@@ -79,7 +79,7 @@ CH.pages.membre = CH.pages.membre || {};
     },
     actions: {
       inscrire: async function (b, ctx) {
-        var a = await CH.api.activites.inscrire(b.dataset.id);
+        var a = await LG.api.activites.inscrire(b.dataset.id);
         ui.toast('Inscription confirmée : ' + a.titre + '.');
         if (a.cotisation) ui.toast('Une participation de ' + u.formatMontant(a.cotisation.montant) + ' est à régler dans Cotisations.', 'info');
         ctx.rafraichir();
@@ -87,12 +87,12 @@ CH.pages.membre = CH.pages.membre || {};
       desinscrire: async function (b, ctx) {
         var a = cache.filter(function (x) { return String(x.id) === b.dataset.id; })[0];
         if (!(await ui.confirmer({ titre: 'Se désinscrire', message: 'Vous désinscrire de « ' + (a ? a.titre : '') + ' » ? Votre place sera libérée.', bouton: 'Me désinscrire', danger: true }))) return;
-        await CH.api.activites.desinscrire(b.dataset.id);
+        await LG.api.activites.desinscrire(b.dataset.id);
         ui.toast('Désinscription enregistrée.');
         ctx.rafraichir();
       },
       repondre: async function (b, ctx) {
-        await CH.api.activites.repondre(b.dataset.id, { reponse: b.dataset.reponse });
+        await LG.api.activites.repondre(b.dataset.id, { reponse: b.dataset.reponse });
         if (b.dataset.reponse === 'non') ui.toast('Indiquez le motif de votre absence ci-dessous.', 'info'); else ui.toast('Réponse enregistrée.');
         ctx.rafraichir();
       }
@@ -100,7 +100,7 @@ CH.pages.membre = CH.pages.membre || {};
     formulaires: {
       justifier: async function (d, form, ctx) {
         if (!d.justification) { u.afficherErreurs(form, { justification: 'Écrivez le motif.' }); return; }
-        await CH.api.activites.repondre(form.dataset.id, { reponse: 'non', justification: d.justification });
+        await LG.api.activites.repondre(form.dataset.id, { reponse: 'non', justification: d.justification });
         ui.toast('Motif transmis au bureau.');
         ctx.rafraichir();
       }

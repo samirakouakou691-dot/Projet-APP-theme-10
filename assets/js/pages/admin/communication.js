@@ -1,5 +1,5 @@
 /* =====================================================================
-   ClubHub · Administration · Communication
+   Le Grin · Administration · Communication
    Onglets :
    - Messages : boîte de réception (membres + formulaire de contact)
    - Envoyer : message groupé (tous, bureau, groupe, impayés, un membre)
@@ -7,14 +7,14 @@
    - Annonces : publier (interne ou publique), modifier, supprimer
    - Sondages : créer (2 à 6 réponses), clôturer, résultats
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.admin = CH.pages.admin || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.admin = LG.pages.admin || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
-  var C = CH.constantes;
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
+  var C = LG.constantes;
   var cache = { messages: [], annonces: [], sondages: [], filtre: '' };
   function trouver(liste, id) { return liste.filter(function (x) { return String(x.id) === String(id); })[0]; }
   var LIBELLE_CANAL = {}; C.CANAUX.forEach(function (c) { LIBELLE_CANAL[c.id] = c.libelle; });
@@ -34,7 +34,7 @@ CH.pages.admin = CH.pages.admin || {};
         if (!d.titre) erreurs.titre = 'Le titre est obligatoire.';
         if ((d.texte || '').length < 10) erreurs.texte = 'Le texte est trop court (10 caractères minimum).';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return false; }
-        if (modif) await CH.api.annonces.modifier(a.id, d); else await CH.api.annonces.creer(d);
+        if (modif) await LG.api.annonces.modifier(a.id, d); else await LG.api.annonces.creer(d);
         ui.toast(modif ? 'Annonce modifiée.' : 'Annonce publiée.');
         ctx.naviguer('communication', { onglet: 'annonces' });
       }
@@ -48,18 +48,18 @@ CH.pages.admin = CH.pages.admin || {};
     }).join('') + '<p class="text-xs text-muted">' + u.pluriel(s.total, 'participant') + (s.date_fin ? ' · fin : ' + esc(u.formatDate(s.date_fin)) : '') + '</p></div>';
   }
 
-  CH.pages.admin.communication = {
+  LG.pages.admin.communication = {
     titre: 'Communication',
-    autorise: function () { return CH.session.a('communication'); },
+    autorise: function () { return LG.session.a('communication'); },
     rendu: async function (ctx) {
       var onglet = ctx.params.onglet || 'messages';
-      cache.messages = await CH.api.messages.liste();
+      cache.messages = await LG.api.messages.liste();
       var nonRep = cache.messages.filter(function (m) { return !m.reponse; }).length;
       var html = ui.onglets([{ id: 'messages', libelle: 'Messages reçus', compte: nonRep }, { id: 'envoyer', libelle: 'Envoyer un message' }, { id: 'annonces', libelle: 'Annonces' }, { id: 'sondages', libelle: 'Sondages' }],
         onglet, function (id) { return ctx.lien('communication', { onglet: id }); });
 
       if (onglet === 'envoyer') {
-        var r = await Promise.all([CH.api.groupes.liste(), CH.api.annuaire(), CH.api.envois.liste()]);
+        var r = await Promise.all([LG.api.groupes.liste(), LG.api.annuaire(), LG.api.envois.liste()]);
         var cibles = [{ valeur: 'tous', libelle: 'Tous les membres actifs' }, { valeur: 'bureau', libelle: 'Membres du bureau' }, { valeur: 'impayes', libelle: 'Membres ayant un impayé' }]
           .concat(r[0].map(function (g) { return { valeur: 'groupe:' + g.id, libelle: 'Groupe : ' + g.nom + ' (' + g.nb_membres + ')' }; }))
           .concat(r[1].map(function (m) { return { valeur: 'membre:' + m.id, libelle: 'Membre : ' + u.nomComplet(m) }; }));
@@ -82,7 +82,7 @@ CH.pages.admin = CH.pages.admin || {};
       }
 
       if (onglet === 'annonces') {
-        cache.annonces = await CH.api.annonces.liste();
+        cache.annonces = await LG.api.annonces.liste();
         return html + '<div class="row-between"><p class="text-small text-muted">Les annonces publiques apparaissent aussi sur la page d’accueil du site.</p>' +
           '<button type="button" class="btn btn-primary" data-action="nouvelle-annonce">' + ic('plus') + 'Publier une annonce</button></div>' +
           (cache.annonces.length ? '<div class="grid-2">' + cache.annonces.map(function (a) {
@@ -94,7 +94,7 @@ CH.pages.admin = CH.pages.admin || {};
       }
 
       if (onglet === 'sondages') {
-        cache.sondages = await CH.api.sondages.liste();
+        cache.sondages = await LG.api.sondages.liste();
         return html + '<div class="grid-2">' + ui.carte('Créer un sondage', '<form class="form" data-form="sondage" novalidate>' +
             ui.champ({ nom: 'question', label: 'Question', requis: true, placeholder: 'Ex. Date de l’assemblée générale ?' }) +
             '<div class="field"><span class="field-label">Réponses possibles (2 à 6)</span><div class="stack-s" id="options-sondage">' +
@@ -149,11 +149,11 @@ CH.pages.admin = CH.pages.admin || {};
       'supprimer-annonce': async function (b, ctx) {
         var a = trouver(cache.annonces, b.dataset.id);
         if (!(await ui.confirmer({ titre: 'Supprimer l’annonce', message: 'Supprimer « ' + a.titre + ' » ?', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.annonces.supprimer(a.id); ui.toast('Annonce supprimée.'); ctx.rafraichir();
+        await LG.api.annonces.supprimer(a.id); ui.toast('Annonce supprimée.'); ctx.rafraichir();
       },
       'supprimer-message': async function (b, ctx) {
         if (!(await ui.confirmer({ titre: 'Supprimer le message', message: 'Supprimer ce message définitivement ?', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.messages.supprimer(b.dataset.id); CH.shell.rafraichirCompteurs(); ctx.rafraichir();
+        await LG.api.messages.supprimer(b.dataset.id); LG.shell.rafraichirCompteurs(); ctx.rafraichir();
       },
       'ajouter-option': function () {
         var zone = u.$('#options-sondage'), n = zone.querySelectorAll('input').length;
@@ -161,18 +161,18 @@ CH.pages.admin = CH.pages.admin || {};
         zone.insertAdjacentHTML('beforeend', '<input class="input" name="option" placeholder="Réponse ' + (n + 1) + '" aria-label="Réponse ' + (n + 1) + '">');
         zone.lastElementChild.focus();
       },
-      'fermer-sondage': async function (b, ctx) { await CH.api.sondages.fermer(b.dataset.id); ui.toast('Sondage clôturé.'); ctx.rafraichir(); },
+      'fermer-sondage': async function (b, ctx) { await LG.api.sondages.fermer(b.dataset.id); ui.toast('Sondage clôturé.'); ctx.rafraichir(); },
       'supprimer-sondage': async function (b, ctx) {
         if (!(await ui.confirmer({ titre: 'Supprimer le sondage', message: 'Supprimer ce sondage et tous ses votes ?', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.sondages.supprimer(b.dataset.id); ui.toast('Sondage supprimé.'); ctx.rafraichir();
+        await LG.api.sondages.supprimer(b.dataset.id); ui.toast('Sondage supprimé.'); ctx.rafraichir();
       }
     },
     formulaires: {
       repondre: async function (d, form, ctx) {
         if ((d.reponse || '').length < 2) { u.afficherErreurs(form, { reponse: 'Écrivez une réponse.' }); return; }
-        await CH.api.messages.repondre(form.dataset.id, d);
+        await LG.api.messages.repondre(form.dataset.id, d);
         ui.toast('Réponse enregistrée.');
-        CH.shell.rafraichirCompteurs();
+        LG.shell.rafraichirCompteurs();
         ctx.rafraichir();
       },
       envoyer: async function (d, form, ctx) {
@@ -182,7 +182,7 @@ CH.pages.admin = CH.pages.admin || {};
         if (d.canal === 'sms' && d.message.length > 480) erreurs.message = 'SMS : 480 caractères maximum.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
         var p = d.cible.split(':');
-        var e = await CH.api.envois.envoyer({ canal: d.canal, cible: { type: p[0], id: p[1] ? Number(p[1]) : undefined }, sujet: d.sujet, message: d.message });
+        var e = await LG.api.envois.envoyer({ canal: d.canal, cible: { type: p[0], id: p[1] ? Number(p[1]) : undefined }, sujet: d.sujet, message: d.message });
         if (d.canal === 'whatsapp') window.open(ui.lienWhatsApp((d.sujet ? '*' + d.sujet + '*\n' : '') + d.message), '_blank', 'noopener');
         ui.toast('Message envoyé à ' + u.pluriel(e.nb_destinataires, 'destinataire') + '.');
         ctx.rafraichir();
@@ -193,7 +193,7 @@ CH.pages.admin = CH.pages.admin || {};
         if ((d.question || '').length < 5) erreurs.question = 'Écrivez la question (5 caractères minimum).';
         if (options.length < 2) { u.$('#erreur-options').textContent = 'Au moins deux réponses possibles.'; if (!erreurs.question) { form.querySelector('[name="option"]').focus(); return; } }
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
-        await CH.api.sondages.creer({ question: d.question, options: options, date_fin: d.date_fin });
+        await LG.api.sondages.creer({ question: d.question, options: options, date_fin: d.date_fin });
         ui.toast('Sondage lancé : les membres sont notifiés.');
         ctx.rafraichir();
       }

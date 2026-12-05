@@ -1,0 +1,16 @@
+# =====================================================================
+# Le Grin · .htaccess racine (seulement si le site est servi par Apache :
+# WampServer ou un hébergeur). Cache ce qui ne doit pas être public.
+# =====================================================================
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Dossiers privés : code du backend, tests, documentation, historique Git
+  RewriteRule (^|/)(backend|tests|docs|node_modules|\.git)(/|$) - [F,L]
+</IfModule>
+
+# Fichiers privés : scripts Windows, SQL, réglages, notes, journaux, routeur PHP local
+<FilesMatch "(\.(bat|sql|env|example|md|log|lock)|^serveur\.php)$">
+  Require all denied
+</FilesMatch>

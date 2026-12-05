@@ -1,0 +1,19 @@
+# =====================================================================
+# Le Grin · uploads/ : photos, logo et documents envoyés par les membres.
+# Rien ici ne doit jamais s'exécuter comme un programme.
+# =====================================================================
+Options -Indexes -ExecCGI
+
+# Aucun script, même si quelqu'un réussissait à en déposer un
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|asp|aspx|jsp|htaccess)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Le navigateur doit croire le type annoncé, sans deviner
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

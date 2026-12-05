@@ -1,21 +1,21 @@
 /* =====================================================================
-   ClubHub · api.js
+   Le Grin · api.js
    Rôle : POINT D'ENTRÉE UNIQUE vers les données. Les pages n'appellent
-   jamais fetch() directement : elles appellent CH.api.xxx().
+   jamais fetch() directement : elles appellent LG.api.xxx().
    ---------------------------------------------------------------------
    POUR L'ÉQUIPE BACKEND :
    - Chaque fonction ci-dessous = une route (méthode + chemin).
      Le contrat détaillé (données envoyées / reçues) est dans docs/API.md.
    - Mode 'mock' (config.js) : la requête est traitée par le faux serveur
      (api/mock-server.js) qui imite exactement les réponses attendues.
-   - Mode 'http' : vraie requête vers CH.config.apiBaseUrl + chemin.
+   - Mode 'http' : vraie requête vers LG.config.apiBaseUrl + chemin.
    Conventions :
    - Corps et réponses en JSON (sauf envoi de fichier : multipart/form-data).
    - Jeton dans l'en-tête : Authorization: Bearer <jeton>
    - Succès : code 200/201, le corps contient directement la donnée.
    - Erreur : code 4xx/5xx avec { "message": "...", "erreurs": { "champ": "..." } }
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
 (function () {
   'use strict';
@@ -28,16 +28,16 @@ window.CH = window.CH || {};
     this.erreurs = erreurs || {};
   }
   ErreurApi.prototype = Object.create(Error.prototype);
-  CH.ErreurApi = ErreurApi;
+  LG.ErreurApi = ErreurApi;
 
   // Envoie une requête (au faux serveur ou au vrai backend)
   async function appel(methode, chemin, donnees) {
-    if (CH.config.apiMode === 'mock') {
-      return CH.mockServeur.traiter(methode, chemin, donnees, CH.session.jeton());
+    if (LG.config.apiMode === 'mock') {
+      return LG.mockServeur.traiter(methode, chemin, donnees, LG.session.jeton());
     }
-    var url = CH.config.apiBaseUrl.replace(/\/$/, '') + chemin;
+    var url = LG.config.apiBaseUrl.replace(/\/$/, '') + chemin;
     var options = { method: methode, headers: { Accept: 'application/json' } };
-    var jeton = CH.session.jeton();
+    var jeton = LG.session.jeton();
     if (jeton) options.headers.Authorization = 'Bearer ' + jeton;
     if (methode === 'GET' && donnees) {
       var qs = new URLSearchParams(Object.keys(donnees).reduce(function (o, k) {
@@ -68,7 +68,7 @@ window.CH = window.CH || {};
   var put = function (c, d) { return appel('PUT', c, d); };
   var del = function (c) { return appel('DELETE', c); };
 
-  CH.api = {
+  LG.api = {
     appel: appel,
 
     /* ---------- Authentification ---------- */

@@ -1,6 +1,6 @@
 /* =====================================================================
-   ClubHub · utils.js
-   Rôle : petites fonctions utilitaires utilisées partout (CH.u).
+   Le Grin · utils.js
+   Rôle : petites fonctions utilitaires utilisées partout (LG.u).
    - sécurité : esc() échappe le texte avant de l'insérer dans le HTML
    - dates, montants, noms
    - formulaires : lecture des champs et affichage des erreurs
@@ -9,9 +9,9 @@
    - date simple : 'AAAA-MM-JJ'            ex. '2026-12-15'
    - date + heure : 'AAAA-MM-JJTHH:MM:SS'   ex. '2026-12-15T14:30:00'
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
-CH.u = (function () {
+LG.u = (function () {
   'use strict';
 
   /* ---------- Sécurité : échapper le texte (empêche l'injection de HTML) ---------- */
@@ -97,10 +97,21 @@ CH.u = (function () {
   /* ---------- Montants ---------- */
   function formatMontant(n, devise) {
     var valeur = Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 });
-    return valeur + ' ' + (devise || (CH.parametres && CH.parametres.devise) || 'FCFA');
+    return valeur + ' ' + (devise || (LG.parametres && LG.parametres.devise) || 'FCFA');
   }
 
   /* ---------- Personnes ---------- */
+  // Accorde « à » ou « de » avec un nom qui commence par un article (nom de l'association) :
+  // prepNom('à', 'Le Grin') -> ['au ', 'Grin'] · prepNom('de', 'Le Grin') -> ['du ', 'Grin']
+  // prepNom('à', 'Akwaba') -> ['à ', 'Akwaba'] · prepNom('de', 'Akwaba') -> ['d’', 'Akwaba']
+  function prepNom(prep, nom) {
+    nom = String(nom || '').trim();
+    var formes = { 'à': { le: 'au ', les: 'aux ', la: 'à la ', l: 'à l’' }, de: { le: 'du ', les: 'des ', la: 'de la ', l: 'de l’' } }[prep];
+    var m = /^(les|le|la)\s+(.+)$/i.exec(nom) || /^(l)['’](.+)$/i.exec(nom);
+    if (m) return [formes[m[1].toLowerCase()], m[2]];
+    if (prep === 'de' && /^[aeiouyhàâäéèêëîïôöùûü]/i.test(nom)) return ['d’', nom];
+    return [prep + ' ', nom];
+  }
   function nomComplet(p) { return p ? ((p.prenoms || '') + ' ' + (p.nom || '')).trim() : ''; }
   function initiales(p) {
     var a = (p && p.prenoms ? p.prenoms.trim()[0] : '') || '';
@@ -240,18 +251,20 @@ CH.u = (function () {
   }
   function attendre(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function copie(objet) { return objet == null ? objet : JSON.parse(JSON.stringify(objet)); }
+  // Vrai en démonstration : faux serveur (mock) OU vrai backend réglé avec MODE_DEMO=1 (champ mode_demo des paramètres)
+  function modeDemo() { return LG.config.apiMode === 'mock' || !!(LG.parametres && LG.parametres.mode_demo); }
 
   return {
     esc: esc, $: $, $$: $$,
     aujourdhui: aujourdhui, maintenant: maintenant, versISO: versISO, lireDate: lireDate, ajouterJours: ajouterJours,
     joursAvant: joursAvant, estPassee: estPassee, formatDate: formatDate, formatDateHeure: formatDateHeure, ilYa: ilYa,
     jourMois: jourMois, libelleMois: libelleMois, formatHeure: formatHeure,
-    formatMontant: formatMontant, nomComplet: nomComplet, initiales: initiales, couleurAvatar: couleurAvatar,
+    formatMontant: formatMontant, prepNom: prepNom, nomComplet: nomComplet, initiales: initiales, couleurAvatar: couleurAvatar,
     pluriel: pluriel, tailleFichier: tailleFichier, tronquer: tronquer,
     emailValide: emailValide, telephoneValide: telephoneValide,
     lireFormulaire: lireFormulaire, afficherErreurs: afficherErreurs, effacerErreurs: effacerErreurs,
     versCSV: versCSV, telechargerTexte: telechargerTexte, telechargerBlob: telechargerBlob,
     lireDataURL: lireDataURL, reduireImage: reduireImage,
-    debounce: debounce, attendre: attendre, copie: copie
+    debounce: debounce, attendre: attendre, copie: copie, modeDemo: modeDemo
   };
 })();

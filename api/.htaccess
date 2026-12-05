@@ -1,0 +1,25 @@
+# =====================================================================
+# Le Grin · api/.htaccess (serveur Apache : WampServer ou hébergeur)
+# Envoie toutes les adresses /api/... vers index.php.
+# =====================================================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Apache ne transmet pas l'en-tête « Authorization » à PHP sans cette ligne
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  # Toute adresse qui n'est pas un vrai fichier va vers index.php
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Documents jusqu'à 5 Mo (PHP refuse 2 Mo par défaut)
+<IfModule mod_php.c>
+  php_value upload_max_filesize 6M
+  php_value post_max_size 8M
+</IfModule>
+<IfModule mod_php7.c>
+  php_value upload_max_filesize 6M
+  php_value post_max_size 8M
+</IfModule>

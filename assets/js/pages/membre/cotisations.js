@@ -1,24 +1,24 @@
 /* =====================================================================
-   ClubHub · Espace membre · Cotisations
+   Le Grin · Espace membre · Cotisations
    - Résumé : total dû, déjà payé, reste à payer
    - Chaque cotisation : montant, échéance, état, bouton « Payer »
    - Paiement Mobile Money (Orange Money, MTN MoMo, Moov Money, Wave)
      avec paiement partiel possible, puis reçu immédiat
    - Historique des paiements et reçus imprimables
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.membre = CH.pages.membre || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.membre = LG.pages.membre || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
   var cache = { cots: [], paiements: [] };
 
   // Fenêtre de paiement Mobile Money
   function ouvrirPaiement(c, ctx) {
-    var moi = CH.session.utilisateur();
-    var operateurs = CH.constantes.OPERATEURS_MOBILE.map(function (o, i) {
+    var moi = LG.session.utilisateur();
+    var operateurs = LG.constantes.OPERATEURS_MOBILE.map(function (o, i) {
       return '<label class="choice"><input type="radio" name="operateur" value="' + esc(o) + '"' + (i === 0 ? ' checked' : '') + '><span>' + ic('mobile') + esc(o) + '</span></label>';
     }).join('');
     ui.modal({
@@ -28,9 +28,9 @@ CH.pages.membre = CH.pages.membre || {};
         '<div class="field"><span class="field-label">Opérateur</span><div class="choice-grid">' + operateurs + '</div><span class="field-error"></span></div>' +
         '<div class="form-grid">' +
           ui.champ({ nom: 'telephone', type: 'tel', label: 'Numéro Mobile Money', valeur: moi.telephone, requis: true, attrs: 'inputmode="tel"' }) +
-          ui.champ({ nom: 'montant', type: 'number', label: 'Montant (' + ((CH.parametres || {}).devise || 'FCFA') + ')', valeur: c.reste, requis: true, attrs: 'min="100" max="' + c.reste + '" step="50" inputmode="numeric"', aide: 'Vous pouvez payer en plusieurs fois.' }) +
+          ui.champ({ nom: 'montant', type: 'number', label: 'Montant (' + ((LG.parametres || {}).devise || 'FCFA') + ')', valeur: c.reste, requis: true, attrs: 'min="100" max="' + c.reste + '" step="50" inputmode="numeric"', aide: 'Vous pouvez payer en plusieurs fois.' }) +
         '</div>' +
-        (CH.config.apiMode === 'mock' ? ui.alerte('Démonstration : le paiement est simulé, aucun argent n’est débité.', 'info') : ui.alerte('Vous allez recevoir une demande de confirmation sur votre téléphone.', 'info')) +
+        (u.modeDemo() ? ui.alerte('Démonstration : le paiement est simulé, aucun argent n’est débité.', 'info') : ui.alerte('Vous allez recevoir une demande de confirmation sur votre téléphone.', 'info')) +
       '</form>',
       pied: '<button type="button" class="btn btn-outline" data-modal-close>Annuler</button><button class="btn btn-accent" data-submit>' + ic('valider') + 'Confirmer le paiement</button>',
       surValidation: async function (d, form) {
@@ -39,20 +39,20 @@ CH.pages.membre = CH.pages.membre || {};
         if (!(d.montant > 0)) erreurs.montant = 'Montant invalide.';
         else if (d.montant > c.reste) erreurs.montant = 'Maximum : ' + u.formatMontant(c.reste) + '.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return false; }
-        var r = await CH.api.moi.payer({ cotisation_id: c.id, montant: d.montant, operateur: d.operateur, telephone: d.telephone });
+        var r = await LG.api.moi.payer({ cotisation_id: c.id, montant: d.montant, operateur: d.operateur, telephone: d.telephone });
         if (r.url_paiement) { location.href = r.url_paiement; return; }          // vrai agrégateur de paiement : page de l'opérateur
         ui.toast('Paiement réussi. Merci !');
-        CH.shell.rafraichirCompteurs();
-        setTimeout(function () { CH.commun.ouvrirRecu(r.paiement); }, 150);
+        LG.shell.rafraichirCompteurs();
+        setTimeout(function () { LG.commun.ouvrirRecu(r.paiement); }, 150);
         ctx.naviguer('cotisations');
       }
     });
   }
 
-  CH.pages.membre.cotisations = {
+  LG.pages.membre.cotisations = {
     titre: 'Cotisations',
     rendu: async function () {
-      var r = await Promise.all([CH.api.moi.cotisations(), CH.api.moi.paiements()]);
+      var r = await Promise.all([LG.api.moi.cotisations(), LG.api.moi.paiements()]);
       cache.cots = r[0]; cache.paiements = r[1];
       var total = cache.cots.reduce(function (t, c) { return t + c.montant; }, 0);
       var payeTotal = cache.cots.reduce(function (t, c) { return t + c.paye; }, 0);
@@ -67,7 +67,7 @@ CH.pages.membre = CH.pages.membre || {};
           ui.progression(pct, c.etat === 'paye' ? 'success' : c.etat === 'en_retard' ? 'danger' : 'accent', 'Part payée') +
           '<div class="row-between text-small"><span>Payé : <b>' + esc(u.formatMontant(c.paye)) + '</b></span><span>Reste : <b>' + esc(u.formatMontant(c.reste)) + '</b></span></div>' +
           '<div class="row-between text-small text-muted"><span>' + ic('horloge', 'ico-sm') + ' Date limite : ' + esc(u.formatDate(c.echeance)) + '</span>' +
-            (c.reste ? '<span class="' + (c.etat === 'en_retard' ? 'text-danger fw-600' : '') + '">' + esc(CH.commun.texteEcheance(c.echeance)) + '</span>' : '') + '</div>' +
+            (c.reste ? '<span class="' + (c.etat === 'en_retard' ? 'text-danger fw-600' : '') + '">' + esc(LG.commun.texteEcheance(c.echeance)) + '</span>' : '') + '</div>' +
           (c.reste ? '<button type="button" class="btn ' + (c.etat === 'en_retard' ? 'btn-danger' : 'btn-accent') + ' btn-block" data-action="payer" data-id="' + c.id + '">' + ic('mobile') + 'Payer par Mobile Money</button>' : '') +
         '</article>';
       }).join('') + '</div>' : ui.carte('', ui.vide('Aucune cotisation ne vous concerne pour le moment.', 'portefeuille'));
@@ -96,7 +96,7 @@ CH.pages.membre = CH.pages.membre || {};
     },
     actions: {
       payer: function (b, ctx) { var c = cache.cots.filter(function (x) { return String(x.id) === b.dataset.id; })[0]; if (c) ouvrirPaiement(c, ctx); },
-      recu: function (b) { var p = cache.paiements.filter(function (x) { return String(x.id) === b.dataset.id; })[0]; if (p) CH.commun.ouvrirRecu(p); }
+      recu: function (b) { var p = cache.paiements.filter(function (x) { return String(x.id) === b.dataset.id; })[0]; if (p) LG.commun.ouvrirRecu(p); }
     }
   };
 })();

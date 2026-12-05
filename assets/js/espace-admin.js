@@ -1,5 +1,5 @@
 /* =====================================================================
-   ClubHub · espace-admin.js
+   Le Grin · espace-admin.js
    Rôle : démarrage de admin.html (administrateurs ET membres du bureau).
    Le menu n'affiche que les rubriques autorisées par les droits du
    compte : une trésorière ne voit que le tableau de bord et les finances.
@@ -19,19 +19,19 @@
 
   async function demarrer() {
     try {
-      var utilisateur = await CH.session.proteger('admin');
+      var utilisateur = await LG.session.proteger('admin');
       if (!utilisateur) return;
-      CH.parametres = await CH.api.public.parametres();
+      LG.parametres = await LG.api.public.parametres();
       // Barre du bas (téléphone) : les 4 premières rubriques autorisées
-      var barreBas = MENU.filter(function (m) { return !m.permission || CH.session.a(m.permission); }).slice(0, 4).map(function (m) { return m.id; });
-      var conteneur = CH.shell.monter({
+      var barreBas = MENU.filter(function (m) { return !m.permission || LG.session.a(m.permission); }).slice(0, 4).map(function (m) { return m.id; });
+      var conteneur = LG.shell.monter({
         espace: 'admin', menu: MENU, barreBas: barreBas, utilisateur: utilisateur,
         cloche: { lien: '#/tableau-de-bord', compteur: 'a_traiter', libelle: 'Éléments à traiter' }
       });
-      CH.router.demarrer({ pages: CH.pages.admin, defaut: 'tableau-de-bord', conteneur: conteneur, avant: CH.shell.activer });
+      LG.router.demarrer({ pages: LG.pages.admin, defaut: 'tableau-de-bord', conteneur: conteneur, avant: LG.shell.activer });
     } catch (err) {
       console.error(err);
-      document.getElementById('app').innerHTML = '<div class="container auth">' + CH.ui.blocErreur(err) + '</div>';
+      document.getElementById('app').innerHTML = '<div class="container auth">' + LG.ui.blocErreur(err) + '</div>';
     }
   }
   demarrer();

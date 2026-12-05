@@ -1,9 +1,9 @@
 /* =====================================================================
-   ClubHub · mock-server.js
+   Le Grin · mock-server.js
    Rôle : FAUX SERVEUR utilisé en mode 'mock' (config.js). Il reçoit les
    mêmes requêtes que le vrai backend (méthode + chemin + données) et
    renvoie les mêmes réponses. Les données sont gardées dans le
-   navigateur (localStorage, clé 'clubhub_demo').
+   navigateur (localStorage, clé 'legrin_demo').
    ---------------------------------------------------------------------
    POUR L'ÉQUIPE BACKEND : ce fichier est une RÉFÉRENCE exécutable.
    Chaque route() montre les contrôles à faire (connexion, droits,
@@ -11,12 +11,12 @@
    ATTENTION : ici les mots de passe sont en clair car c'est une démo
    locale. Le vrai backend doit les hacher (bcrypt / password_hash).
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
-CH.mockServeur = (function () {
+LG.mockServeur = (function () {
   'use strict';
-  var u = CH.u, C = CH.constantes;
-  var CLE = 'clubhub_demo';
+  var u = LG.u, C = LG.constantes;
+  var CLE = 'legrin_demo';
   var db = null;
   var routes = [];
 
@@ -26,18 +26,18 @@ CH.mockServeur = (function () {
   function charger() {
     if (db) return db;
     try { db = JSON.parse(localStorage.getItem(CLE)); } catch (e) { db = null; }
-    if (!db || db.version !== CH.mockDonnees.VERSION) { db = CH.mockDonnees.creer(); sauver(); }
+    if (!db || db.version !== LG.mockDonnees.VERSION) { db = LG.mockDonnees.creer(); sauver(); }
     return db;
   }
   function sauver() {
     try { localStorage.setItem(CLE, JSON.stringify(db)); }
-    catch (e) { throw new CH.ErreurApi('Mémoire du navigateur pleine : supprimez des documents ou réinitialisez la démo.', 507); }
+    catch (e) { throw new LG.ErreurApi('Mémoire du navigateur pleine : supprimez des documents ou réinitialisez la démo.', 507); }
   }
 
   /* =================================================================
      OUTILS
      ================================================================= */
-  function erreur(statut, message, erreurs) { throw new CH.ErreurApi(message, statut, erreurs); }
+  function erreur(statut, message, erreurs) { throw new LG.ErreurApi(message, statut, erreurs); }
   function nid(liste) { return liste.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1; }
   function trouver(liste, id, libelle) {
     var x = liste.filter(function (e) { return String(e.id) === String(id); })[0];
@@ -220,7 +220,7 @@ CH.mockServeur = (function () {
   }
 
   async function traiter(methode, chemin, donnees, jetonSession) {
-    await u.attendre(CH.config.delaiSimuleMs || 0);
+    await u.attendre(LG.config.delaiSimuleMs || 0);
     charger();
     for (var i = 0; i < routes.length; i++) {
       var r = routes[i];
@@ -254,7 +254,7 @@ CH.mockServeur = (function () {
     var x = db.utilisateurs.filter(function (y) { return y.email === email; })[0];
     if (!x || x.mot_de_passe !== mdp) {
       t.nb += 1;
-      if (t.nb >= 5) { t.jusqua = Date.now() + (CH.config.dureeVerrouillageMin || 15) * 60000; t.nb = 0; }
+      if (t.nb >= 5) { t.jusqua = Date.now() + (LG.config.dureeVerrouillageMin || 15) * 60000; t.nb = 0; }
       db.tentatives[email] = t;
       sauver();
       erreur(401, 'E-mail ou mot de passe incorrect.');                 // même message que le compte existe ou non
@@ -1220,7 +1220,7 @@ CH.mockServeur = (function () {
   });
 
   /* ---------- Démo ---------- */
-  route('POST', '/demo/reinitialiser', function () { db = CH.mockDonnees.creer(); return { ok: true }; });
+  route('POST', '/demo/reinitialiser', function () { db = LG.mockDonnees.creer(); return { ok: true }; });
 
-  return { traiter: traiter, reinitialiser: function () { db = CH.mockDonnees.creer(); sauver(); } };
+  return { traiter: traiter, reinitialiser: function () { db = LG.mockDonnees.creer(); sauver(); } };
 })();

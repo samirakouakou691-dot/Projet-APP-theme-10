@@ -1,5 +1,5 @@
 /* =====================================================================
-   ClubHub · Administration · Finances (trésorerie)
+   Le Grin · Administration · Finances (trésorerie)
    Onglets :
    - Vue d'ensemble : recettes, dépenses, solde, taux de recouvrement
    - Cotisations : montants, échéances, suivi de l'encaissement
@@ -8,14 +8,14 @@
    - Caisse : recettes et dépenses hors cotisations
    - Bilan : année par mois et par catégorie, export Excel, impression
    ===================================================================== */
-window.CH = window.CH || {};
-CH.pages = CH.pages || {};
-CH.pages.admin = CH.pages.admin || {};
+window.LG = window.LG || {};
+LG.pages = LG.pages || {};
+LG.pages.admin = LG.pages.admin || {};
 
 (function () {
   'use strict';
-  var u = CH.u, ui = CH.ui, esc = CH.u.esc, ic = function (n, c) { return CH.icone(n, c); };
-  var C = CH.constantes;
+  var u = LG.u, ui = LG.ui, esc = LG.u.esc, ic = function (n, c) { return LG.icone(n, c); };
+  var C = LG.constantes;
   var cache = { cotisations: [], paiements: [], impayes: [], operations: [], bilan: null, filtreCot: '', recherche: '' };
   var ONGLETS = [
     { id: 'apercu', libelle: 'Vue d’ensemble' }, { id: 'cotisations', libelle: 'Cotisations' }, { id: 'paiements', libelle: 'Paiements' },
@@ -28,7 +28,7 @@ CH.pages.admin = CH.pages.admin || {};
      ================================================================= */
   // Enregistrer un paiement : on ne propose que les sommes réellement dues (liste des impayés)
   async function ouvrirPaiement(ctx, preselection) {
-    var impayes = await CH.api.impayes();
+    var impayes = await LG.api.impayes();
     if (!impayes.length) { ui.toast('Aucune somme due : tous les membres sont à jour.', 'info'); return; }
     var membres = {};
     impayes.forEach(function (i) { membres[i.membre_id] = i.membre_nom; });
@@ -44,7 +44,7 @@ CH.pages.admin = CH.pages.admin || {};
       contenu: '<form class="form" novalidate><div class="form-grid">' +
         '<div class="field"><label for="p-membre">Membre <span class="req">*</span></label><select class="select" id="p-membre" name="membre_id">' + ids.map(function (id) { return '<option value="' + id + '"' + (id === choixMembre ? ' selected' : '') + '>' + esc(membres[id]) + '</option>'; }).join('') + '</select><span class="field-error"></span></div>' +
         '<div class="field"><label for="p-cot">Cotisation <span class="req">*</span></label><select class="select" id="p-cot" name="cotisation_id">' + optionsCotisations(choixMembre, preselection && preselection.cotisation_id) + '</select><span class="field-error"></span></div>' +
-        ui.champ({ nom: 'montant', type: 'number', label: 'Montant reçu (' + ((CH.parametres || {}).devise || 'FCFA') + ')', requis: true, attrs: 'min="1" step="50" inputmode="numeric"', aide: 'Paiement partiel accepté.' }) +
+        ui.champ({ nom: 'montant', type: 'number', label: 'Montant reçu (' + ((LG.parametres || {}).devise || 'FCFA') + ')', requis: true, attrs: 'min="1" step="50" inputmode="numeric"', aide: 'Paiement partiel accepté.' }) +
         ui.champ({ type: 'select', nom: 'mode', label: 'Mode de paiement', options: C.MODES_PAIEMENT, requis: true }) +
         ui.champ({ nom: 'date', type: 'date', label: 'Date du paiement', valeur: u.aujourdhui(), requis: true, attrs: 'max="' + u.aujourdhui() + '"' }) +
         ui.champ({ nom: 'reference', label: 'Référence (transaction, chèque…)', placeholder: 'Facultatif' }) +
@@ -64,9 +64,9 @@ CH.pages.admin = CH.pages.admin || {};
         else if (d.montant > reste) erreurs.montant = 'Maximum : ' + u.formatMontant(reste) + '.';
         if (!d.date) erreurs.date = 'La date est obligatoire.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return false; }
-        var p = await CH.api.paiements.enregistrer({ membre_id: Number(d.membre_id), cotisation_id: Number(d.cotisation_id), montant: d.montant, mode: d.mode, date: d.date, reference: d.reference });
+        var p = await LG.api.paiements.enregistrer({ membre_id: Number(d.membre_id), cotisation_id: Number(d.cotisation_id), montant: d.montant, mode: d.mode, date: d.date, reference: d.reference });
         ui.toast('Paiement enregistré : ' + p.numero_recu + '.');
-        setTimeout(function () { CH.commun.ouvrirRecu(p); }, 150);
+        setTimeout(function () { LG.commun.ouvrirRecu(p); }, 150);
         ctx.naviguer('finances', { onglet: 'paiements' });
       }
     });
@@ -90,7 +90,7 @@ CH.pages.admin = CH.pages.admin || {};
         if (!(d.montant > 0)) erreurs.montant = 'Le montant doit être supérieur à 0.';
         if (!d.echeance) erreurs.echeance = 'La date limite est obligatoire.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return false; }
-        if (c.id) await CH.api.cotisations.modifier(c.id, d); else await CH.api.cotisations.creer(d);
+        if (c.id) await LG.api.cotisations.modifier(c.id, d); else await LG.api.cotisations.creer(d);
         ui.toast(c.id ? 'Cotisation modifiée.' : 'Cotisation créée : les membres concernés sont notifiés.');
         ctx.rafraichir();
       }
@@ -124,7 +124,7 @@ CH.pages.admin = CH.pages.admin || {};
         if (!(d.montant > 0)) erreurs.montant = 'Le montant doit être supérieur à 0.';
         if (!d.date) erreurs.date = 'La date est obligatoire.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return false; }
-        if (o.id) await CH.api.operations.modifier(o.id, d); else await CH.api.operations.creer(d);
+        if (o.id) await LG.api.operations.modifier(o.id, d); else await LG.api.operations.creer(d);
         ui.toast((d.type === 'recette' ? 'Recette' : 'Dépense') + ' enregistrée.');
         ctx.rafraichir();
       }
@@ -135,7 +135,7 @@ CH.pages.admin = CH.pages.admin || {};
      ONGLETS
      ================================================================= */
   async function apercu() {
-    var r = await Promise.all([CH.api.admin.tableauDeBord(), CH.api.cotisations.liste()]);
+    var r = await Promise.all([LG.api.admin.tableauDeBord(), LG.api.cotisations.liste()]);
     var d = r[0], cots = r[1];
     return '<div class="stats">' +
         ui.stat({ libelle: 'Recettes totales', valeur: u.formatMontant(d.finances.recettes), icone: 'piece', ton: 'success', texte: true }) +
@@ -155,7 +155,7 @@ CH.pages.admin = CH.pages.admin || {};
   }
 
   async function cotisations() {
-    cache.cotisations = await CH.api.cotisations.liste();
+    cache.cotisations = await LG.api.cotisations.liste();
     return '<div class="row-between"><p class="text-muted text-small">Chaque cotisation concerne soit tous les membres actifs, soit les inscrits d’une activité.</p>' +
       '<button type="button" class="btn btn-primary" data-action="nouvelle-cotisation">' + ic('plus') + 'Nouvelle cotisation</button></div>' +
       (cache.cotisations.length ? '<div class="grid-2">' + cache.cotisations.map(function (c) {
@@ -189,7 +189,7 @@ CH.pages.admin = CH.pages.admin || {};
   }
   async function paiements(ctx) {
     cache.filtreCot = ctx.params.cotisation || '';
-    var r = await Promise.all([CH.api.paiements.liste({ cotisation_id: cache.filtreCot }), CH.api.cotisations.liste()]);
+    var r = await Promise.all([LG.api.paiements.liste({ cotisation_id: cache.filtreCot }), LG.api.cotisations.liste()]);
     cache.paiements = r[0]; cache.cotisations = r[1];
     var liste = paiementsFiltres();
     var total = liste.reduce(function (t, p) { return t + p.montant; }, 0);
@@ -202,10 +202,10 @@ CH.pages.admin = CH.pages.admin || {};
   }
 
   async function impayes() {
-    cache.impayes = await CH.api.impayes();
+    cache.impayes = await LG.api.impayes();
     var retards = cache.impayes.filter(function (i) { return i.en_retard; });
     var total = cache.impayes.reduce(function (t, i) { return t + i.reste; }, 0);
-    var devise = (CH.parametres || {}).devise || 'FCFA';
+    var devise = (LG.parametres || {}).devise || 'FCFA';
     return '<div class="stats">' +
         ui.stat({ libelle: 'Sommes dues', valeur: u.formatMontant(total), icone: 'piece', ton: 'accent', texte: true }) +
         ui.stat({ libelle: 'En retard', valeur: retards.length, icone: 'alerte', ton: retards.length ? 'danger' : 'success' }) +
@@ -218,7 +218,7 @@ CH.pages.admin = CH.pages.admin || {};
           { titre: 'Membre', principal: true, rendu: function (i) { return '<b>' + esc(i.membre_nom) + '</b><div class="text-xs text-muted">' + esc(i.telephone) + '</div>'; } },
           { titre: 'Cotisation', rendu: function (i) { return esc(i.libelle); } },
           { titre: 'Reste', classe: 'num', rendu: function (i) { return '<b>' + esc(u.formatMontant(i.reste)) + '</b>'; } },
-          { titre: 'Date limite', rendu: function (i) { return esc(u.formatDate(i.echeance)) + ' ' + (i.en_retard ? ui.badge('En retard', 'danger') : ui.badge(CH.commun.texteEcheance(i.echeance), 'warning')); } },
+          { titre: 'Date limite', rendu: function (i) { return esc(u.formatDate(i.echeance)) + ' ' + (i.en_retard ? ui.badge('En retard', 'danger') : ui.badge(LG.commun.texteEcheance(i.echeance), 'warning')); } },
           { titre: 'Actions', actions: true, rendu: function (i) {
             var msg = 'Bonjour ' + i.membre_nom.split(' ')[0] + ', petit rappel : il reste ' + u.formatMontant(i.reste, devise) + ' à régler pour « ' + i.libelle + ' » (date limite : ' + u.formatDate(i.echeance) + '). Vous pouvez payer par Mobile Money depuis votre espace membre. Merci !';
             return '<button type="button" class="btn btn-outline btn-sm" data-action="relancer" data-m="' + i.membre_id + '" data-c="' + i.cotisation_id + '">' + ic('cloche', 'ico-sm') + 'Relancer</button>' +
@@ -229,7 +229,7 @@ CH.pages.admin = CH.pages.admin || {};
   }
 
   async function caisse() {
-    cache.operations = await CH.api.operations.liste();
+    cache.operations = await LG.api.operations.liste();
     var rec = cache.operations.filter(function (o) { return o.type === 'recette'; }).reduce(function (t, o) { return t + o.montant; }, 0);
     var dep = cache.operations.filter(function (o) { return o.type === 'depense'; }).reduce(function (t, o) { return t + o.montant; }, 0);
     return '<div class="stats">' +
@@ -248,7 +248,7 @@ CH.pages.admin = CH.pages.admin || {};
   }
 
   async function bilan(ctx) {
-    var b = cache.bilan = await CH.api.bilan(ctx.params.annee || new Date().getFullYear());
+    var b = cache.bilan = await LG.api.bilan(ctx.params.annee || new Date().getFullYear());
     var actifs = b.mois.filter(function (m) { return m.recettes || m.depenses; });
     var cat = function (liste, total, ton) { return liste.length ? ui.barList(liste.map(function (c) { return { libelle: c.categorie, valeur: c.montant, total: total, ton: ton, texte: u.formatMontant(c.montant) }; })) : ui.vide('Aucune donnée.', 'liste'); };
     return '<div class="toolbar"><label class="field-label" for="annee-bilan">Année</label><select class="select" id="annee-bilan" data-change="annee">' + ui.options(b.annees_disponibles, b.annee) + '</select>' +
@@ -275,9 +275,9 @@ CH.pages.admin = CH.pages.admin || {};
   /* =================================================================
      PAGE
      ================================================================= */
-  CH.pages.admin.finances = {
+  LG.pages.admin.finances = {
     titre: 'Finances',
-    autorise: function () { return CH.session.a('finances'); },
+    autorise: function () { return LG.session.a('finances'); },
     rendu: async function (ctx) {
       var onglet = ctx.params.onglet || 'apercu';
       var corps = { apercu: apercu, cotisations: cotisations, paiements: paiements, impayes: impayes, caisse: caisse, bilan: bilan }[onglet] || apercu;
@@ -301,11 +301,11 @@ CH.pages.admin = CH.pages.admin || {};
     actions: {
       'nouveau-paiement': function (b, ctx) { return ouvrirPaiement(ctx); },
       encaisser: function (b, ctx) { return ouvrirPaiement(ctx, { membre_id: b.dataset.m, cotisation_id: b.dataset.c }); },
-      recu: function (b) { var p = trouver(cache.paiements, b.dataset.id); if (p) CH.commun.ouvrirRecu(p); },
+      recu: function (b) { var p = trouver(cache.paiements, b.dataset.id); if (p) LG.commun.ouvrirRecu(p); },
       'annuler-paiement': async function (b, ctx) {
         var p = trouver(cache.paiements, b.dataset.id);
         if (!(await ui.confirmer({ titre: 'Annuler ce paiement', message: 'Annuler le reçu ' + p.numero_recu + ' (' + p.membre_nom + ', ' + u.formatMontant(p.montant) + ') ?\nÀ utiliser seulement en cas d’erreur de saisie. L’annulation est inscrite au journal.', bouton: 'Annuler le paiement', danger: true }))) return;
-        await CH.api.paiements.supprimer(p.id);
+        await LG.api.paiements.supprimer(p.id);
         ui.toast('Paiement annulé.');
         ctx.rafraichir();
       },
@@ -319,32 +319,32 @@ CH.pages.admin = CH.pages.admin || {};
         ui.toast('Fichier exporté : ouvrez-le avec Excel.');
       },
       'nouvelle-cotisation': async function (b, ctx) {
-        var acts = await CH.api.activites.liste({ periode: 'a_venir' });
+        var acts = await LG.api.activites.liste({ periode: 'a_venir' });
         ouvrirCotisation(ctx, null, acts.filter(function (a) { return a.statut !== 'annulee' && !a.cotisation; }));
       },
       'modifier-cotisation': function (b, ctx) { ouvrirCotisation(ctx, trouver(cache.cotisations, b.dataset.id), []); },
       'supprimer-cotisation': async function (b, ctx) {
         var c = trouver(cache.cotisations, b.dataset.id);
         if (!(await ui.confirmer({ titre: 'Supprimer la cotisation', message: 'Supprimer « ' + c.libelle + ' » ? Impossible si des paiements existent déjà.', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.cotisations.supprimer(c.id);
+        await LG.api.cotisations.supprimer(c.id);
         ui.toast('Cotisation supprimée.');
         ctx.rafraichir();
       },
       relancer: async function (b, ctx) {
-        var r = await CH.api.relances({ elements: [{ membre_id: Number(b.dataset.m), cotisation_id: Number(b.dataset.c) }], canal: 'notification' });
+        var r = await LG.api.relances({ elements: [{ membre_id: Number(b.dataset.m), cotisation_id: Number(b.dataset.c) }], canal: 'notification' });
         ui.toast(r.envoyees ? 'Relance envoyée.' : 'Rien à relancer.');
       },
       'relancer-selection': async function (b, ctx) {
         var elements = u.$$('.check-impaye:checked').map(function (c) { var p = c.value.split('-'); return { membre_id: Number(p[0]), cotisation_id: Number(p[1]) }; });
         if (!elements.length) { ui.toast('Cochez au moins un membre.', 'warning'); return; }
-        var r = await CH.api.relances({ elements: elements, canal: 'notification' });
+        var r = await LG.api.relances({ elements: elements, canal: 'notification' });
         ui.toast(u.pluriel(r.envoyees, 'relance envoyée', 'relances envoyées') + '.');
         ctx.rafraichir();
       },
       'relancer-retards': async function (b, ctx) {
         var elements = cache.impayes.filter(function (i) { return i.en_retard; }).map(function (i) { return { membre_id: i.membre_id, cotisation_id: i.cotisation_id }; });
         if (!(await ui.confirmer({ titre: 'Relancer les retards', message: 'Envoyer une relance à ' + u.pluriel(elements.length, 'membre') + ' en retard ?', bouton: 'Relancer' }))) return;
-        var r = await CH.api.relances({ elements: elements, canal: 'notification' });
+        var r = await LG.api.relances({ elements: elements, canal: 'notification' });
         ui.toast(u.pluriel(r.envoyees, 'relance envoyée', 'relances envoyées') + '.');
       },
       'nouvelle-operation': function (b, ctx) { ouvrirOperation(ctx); },
@@ -352,7 +352,7 @@ CH.pages.admin = CH.pages.admin || {};
       'supprimer-operation': async function (b, ctx) {
         var o = trouver(cache.operations, b.dataset.id);
         if (!(await ui.confirmer({ titre: 'Supprimer l’opération', message: 'Supprimer « ' + o.libelle + ' » (' + u.formatMontant(o.montant) + ') ?', bouton: 'Supprimer', danger: true }))) return;
-        await CH.api.operations.supprimer(o.id);
+        await LG.api.operations.supprimer(o.id);
         ui.toast('Opération supprimée.');
         ctx.rafraichir();
       },

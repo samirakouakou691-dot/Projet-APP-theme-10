@@ -1,16 +1,23 @@
-# ClubHub · Plateforme de gestion d'association (frontend)
+# Le Grin · Plateforme de gestion d'association
 
 Site web de gestion d'une association étudiante : adhésions, cotisations payées par Mobile Money, activités et présences, réunions, communication et administration.
 
-Ce dépôt contient **le frontend complet** (HTML, CSS, JavaScript sans framework). Il fonctionne déjà seul grâce à un **faux serveur de démonstration** intégré. Le backend se branche ensuite sans modifier les pages (voir [docs/API.md](docs/API.md)).
+Ce dépôt contient :
+- **le frontend** (HTML, CSS, JavaScript sans framework) ;
+- **le backend** (PHP 8 + MySQL), dans `backend/` et `api/`, qui enregistre les données dans une vraie base (voir [docs/BACKEND.md](docs/BACKEND.md)).
+
+Le frontend garde aussi un **faux serveur de démonstration** intégré, pour montrer le site sans base de données.
 
 ---
 
 ## Démarrer
 
-**Le plus simple** : double-cliquer sur `index.html`. Le site s'ouvre dans le navigateur, avec des données fictives.
+**Avec le vrai backend (réglage actuel)**
+1. Démarrer **WampServer** et attendre l'icône verte (MySQL).
+2. Première fois seulement : double-cliquer sur `installer-base.bat` (crée la base `legrin` avec les données de démonstration).
+3. Double-cliquer sur `lancer-site.bat` : le site s'ouvre sur `http://localhost:8080`. La fenêtre affiche aussi une adresse du type `http://192.168.1.20:8080` à taper sur un téléphone connecté au même Wi-Fi.
 
-**Pour tester sur un téléphone** : double-cliquer sur `lancer-site.bat`. La fenêtre affiche une adresse du type `http://192.168.1.20:8080` à taper sur le téléphone (connecté au même Wi-Fi que le PC).
+**Sans serveur ni base** : dans `assets/js/config.js`, mettre `apiMode: 'mock'`, puis double-cliquer sur `index.html`. Les données fictives sont alors gardées dans le navigateur.
 
 ### Comptes de démonstration
 
@@ -20,8 +27,9 @@ Ce dépôt contient **le frontend complet** (HTML, CSS, JavaScript sans framewor
 | Trésorière (bureau) | `mariam@club.ci` | `mariam123` | Espace membre + rubrique Finances |
 | Administrateur | `admin@club.ci` | `admin123` | Toutes les rubriques d'administration |
 
+Autres comptes : `esther@club.ci` / `passe1234` (présidente, tous les droits du bureau), `koffi@club.ci` / `koffi1234` (secrétaire général).
 Une seule page de connexion : chacun arrive automatiquement dans son espace.
-Avant une présentation : **Administration › Sauvegardes › Réinitialiser la démo** remet les données de départ.
+Avant une présentation : relancer `installer-base.bat` remet les données de départ (en mode `mock` : **Administration › Sauvegardes › Réinitialiser la démo**).
 
 ---
 
@@ -54,15 +62,20 @@ Avant une présentation : **Administration › Sauvegardes › Réinitialiser la
 
 ```
 index.html, membre.html, admin.html   Les 3 pages (site public, espace membre, administration)
-lancer-site.bat                       Serveur local pour tester sur téléphone
+lancer-site.bat                       Lance le site + le backend (ordinateur et téléphone)
+installer-base.bat                    Installe ou remet à zéro la base MySQL
+serveur.php                           Aiguillage du serveur intégré de PHP
+api/index.php                         Porte d'entrée de l'API
+backend/                              Code PHP du serveur, fichiers SQL (détails : docs/BACKEND.md)
+uploads/                              Photos, logos et documents envoyés
 assets/
   css/   base.css (couleurs, mode sombre) · components.css (boutons, cartes…) · layout.css (mise en page) · print.css
   fonts/ Poppins (4 graisses)
   img/   favicon.svg (logo)
   js/
-    config.js            ⚙️ réglages : mode démo ou vrai backend
+    config.js            réglages : mode démo ou vrai backend
     core/                outils communs : utils, ui (fenêtres, composants, graphiques), router, session, shell (menu), icônes
-    api/api.js           ⭐ point d'entrée unique vers les données (une fonction = une route)
+    api/api.js           point d'entrée unique vers les données (une fonction = une route)
     api/mock-server.js   faux serveur de démonstration (référence pour le backend)
     api/mock-data.js     données fictives
     pages/public.js      pages du site public
@@ -71,29 +84,28 @@ assets/
     pages/admin/*.js     une rubrique par fichier
     espace-membre.js, espace-admin.js   démarrage de chaque espace
     vendor/qrcode.min.js bibliothèque QR code (qrcode-generator, licence MIT)
-docs/   API.md (contrat backend) · CHARTE-GRAPHIQUE.md (couleurs, PowerPoint) · TESTS.md
-tests/  tests automatisés (toutes les pages + scénarios)
+docs/   BACKEND.md (installation, fonctionnement, mise en ligne) · API.md (contrat frontend ↔ backend) · CHARTE-GRAPHIQUE.md · TESTS.md
+tests/  tests automatisés (API, toutes les pages, scénarios)
 ```
 
 ### Comment une page fonctionne
 
-Chaque page est un objet dans `CH.pages.<espace>.<nom>` avec une fonction `rendu()` qui demande les données à `CH.api` puis renvoie du HTML. Les boutons portent `data-action="..."` et les formulaires `data-form="..."` : le routeur (`core/router.js`) appelle la bonne fonction de la page. Voir l'en-tête de `core/router.js`.
+Chaque page est un objet dans `LG.pages.<espace>.<nom>` avec une fonction `rendu()` qui demande les données à `LG.api` puis renvoie du HTML. Les boutons portent `data-action="..."` et les formulaires `data-form="..."` : le routeur (`core/router.js`) appelle la bonne fonction de la page. Voir l'en-tête de `core/router.js`.
 
 ### Règles de code (à respecter par toute l'équipe)
 
 1. **Aucun style ni JavaScript dans le HTML** (`style=`, `onclick=`) : la politique de sécurité (CSP) les bloque. Utiliser les classes de `components.css`.
-2. **Tout texte venant des données passe par `CH.u.esc()`** avant d'être mis dans le HTML (protection contre l'injection).
-3. Les pages n'appellent jamais `fetch` : elles passent par `CH.api`.
+2. **Tout texte venant des données passe par `LG.u.esc()`** avant d'être mis dans le HTML (protection contre l'injection).
+3. Les pages n'appellent jamais `fetch` : elles passent par `LG.api`.
 4. Commentaires en français, un par bloc au minimum.
 
 ---
 
-## Pour l'équipe backend
+## Backend
 
-1. Lire [docs/API.md](docs/API.md) : conventions, modèle de données, règles de calcul et liste des routes.
-2. En cas de doute, `assets/js/api/mock-server.js` montre le comportement attendu (contrôles, messages d'erreur, calculs).
-3. Pour brancher : dans `assets/js/config.js`, mettre `apiMode: 'http'` et l'adresse du serveur dans `apiBaseUrl`. Ajouter cette adresse dans `connect-src` de la CSP des 3 fichiers HTML si besoin.
-4. Le backend doit : hacher les mots de passe, vérifier les droits sur chaque route, envoyer les e-mails (mot de passe oublié, invitations), autoriser CORS.
+- [docs/BACKEND.md](docs/BACKEND.md) : lancer avec WampServer, organisation du code, sécurité, ce qui est simulé (e-mails, SMS, Mobile Money), mise en ligne.
+- [docs/API.md](docs/API.md) : conventions, modèle de données, règles de calcul et liste des routes.
+- Mots de passe hachés (bcrypt), droits vérifiés sur chaque route, requêtes SQL préparées, verrouillage après 5 échecs de connexion.
 
 ## Charte graphique
 

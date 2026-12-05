@@ -1,10 +1,10 @@
 /* =====================================================================
-   ClubHub · router.js
+   Le Grin · router.js
    Rôle : navigation entre les pages sans recharger le site.
    L'adresse contient la page après le # : membre.html#/cotisations
    avec des paramètres éventuels : admin.html#/finances?onglet=paiements
    ---------------------------------------------------------------------
-   Une page est un objet enregistré dans CH.pages.<espace>.<id> :
+   Une page est un objet enregistré dans LG.pages.<espace>.<id> :
    {
      titre: 'Cotisations',
      rendu: async function (ctx) { return '<html>'; },   // obligatoire
@@ -16,9 +16,9 @@
    }
    ctx = { params, page, rafraichir(), naviguer(page, params), lien(page, params) }
    ===================================================================== */
-window.CH = window.CH || {};
+window.LG = window.LG || {};
 
-CH.router = (function () {
+LG.router = (function () {
   'use strict';
   var etat = { pages: {}, defaut: 'accueil', conteneur: null, courant: null, id: '', params: {}, avant: null };
   var compteurRendu = 0;
@@ -63,32 +63,32 @@ CH.router = (function () {
     if (etat.avant) etat.avant(adresse.page, def);
     var jeton = ++compteurRendu;
     var defilement = window.scrollY;
-    if (!garderDefilement) etat.conteneur.innerHTML = CH.ui.chargement();
+    if (!garderDefilement) etat.conteneur.innerHTML = LG.ui.chargement();
     try {
       var html = await def.rendu(ctx());
       if (jeton !== compteurRendu) return;               // une autre page a été demandée entre-temps
       etat.conteneur.innerHTML = html;
-      CH.ui.apresRendu(etat.conteneur);
+      LG.ui.apresRendu(etat.conteneur);
       if (def.apres) def.apres(etat.conteneur, ctx());
     } catch (err) {
       if (jeton !== compteurRendu) return;
-      if (err && err.statut === 401 && CH.session.jeton()) { CH.session.effacer(); CH.session.versConnexion(); return; }
+      if (err && err.statut === 401 && LG.session.jeton()) { LG.session.effacer(); LG.session.versConnexion(); return; }
       console.error(err);
-      etat.conteneur.innerHTML = CH.ui.blocErreur(err);
+      etat.conteneur.innerHTML = LG.ui.blocErreur(err);
     }
     if (garderDefilement) window.scrollTo(0, defilement);
     else if (changementPage) { window.scrollTo(0, 0); etat.conteneur.focus({ preventScroll: true }); }
     else window.scrollTo(0, 0);
-    var nom = (CH.parametres && CH.parametres.nom) || 'ClubHub';
+    var nom = (LG.parametres && LG.parametres.nom) || 'Le Grin';
     document.title = (def.titre ? def.titre + ' · ' : '') + nom;
   }
 
   // Exécute une fonction de page et affiche l'erreur éventuelle
   async function executer(fn, args, bouton) {
-    if (bouton) CH.ui.occupe(bouton, true);
+    if (bouton) LG.ui.occupe(bouton, true);
     try { return await fn.apply(null, args); }
-    catch (err) { console.error(err); CH.ui.toast(CH.ui.messageErreur(err), 'danger'); }
-    finally { if (bouton && bouton.isConnected) CH.ui.occupe(bouton, false); }
+    catch (err) { console.error(err); LG.ui.toast(LG.ui.messageErreur(err), 'danger'); }
+    finally { if (bouton && bouton.isConnected) LG.ui.occupe(bouton, false); }
   }
 
   /* ---------- Délégation des événements (un seul écouteur pour tout le site) ---------- */
@@ -108,17 +108,17 @@ CH.router = (function () {
     e.preventDefault();
     var fn = etat.courant.formulaires && etat.courant.formulaires[form.dataset.form];
     if (!fn) return;
-    CH.u.effacerErreurs(form);
+    LG.u.effacerErreurs(form);
     var bouton = form.querySelector('[type="submit"]');
-    CH.ui.occupe(bouton, true);
+    LG.ui.occupe(bouton, true);
     try {
-      await fn(CH.u.lireFormulaire(form), form, ctx());
+      await fn(LG.u.lireFormulaire(form), form, ctx());
     } catch (err) {
       console.error(err);
-      if (err && err.erreurs && Object.keys(err.erreurs).length) CH.u.afficherErreurs(form, err.erreurs);
-      CH.ui.toast(CH.ui.messageErreur(err), 'danger');
+      if (err && err.erreurs && Object.keys(err.erreurs).length) LG.u.afficherErreurs(form, err.erreurs);
+      LG.ui.toast(LG.ui.messageErreur(err), 'danger');
     } finally {
-      if (bouton && bouton.isConnected) CH.ui.occupe(bouton, false);
+      if (bouton && bouton.isConnected) LG.ui.occupe(bouton, false);
     }
   });
 
@@ -129,7 +129,7 @@ CH.router = (function () {
     if (fn) executer(fn, [el, ctx(), e]);
   });
 
-  var saisieDifferee = CH.u.debounce(function (el) {
+  var saisieDifferee = LG.u.debounce(function (el) {
     var fn = etat.courant && etat.courant.saisies && etat.courant.saisies[el.dataset.input];
     if (fn) executer(fn, [el, ctx()]);
   }, 220);
