@@ -19,6 +19,12 @@ Le frontend garde aussi un **faux serveur de démonstration** intégré, pour mo
    - **2 = vraie base** : aucune donnée, aucun compte de démo. Un seul compte administrateur est créé avec votre e-mail et un **mot de passe provisoire** affiché dans la fenêtre (à noter, puis à changer dans **Mon compte**).
 3. Double-cliquer sur `lancer-site.bat` : le site s'ouvre sur `http://localhost:8080`. La fenêtre affiche aussi une adresse du type `http://192.168.1.20:8080` à taper sur un téléphone connecté au même Wi-Fi.
 
+**Sur un autre ordinateur** (un camarade, le PC de la soutenance)
+- Il faut **WampServer installé dans `C:\wamp64`** (dossier proposé par défaut), avec PHP 8.1 ou plus récent, et MySQL ou MariaDB sur le port 3306 avec l'utilisateur `root` sans mot de passe (réglage d'origine de WAMP).
+- Récupérer le projet par GitHub (**Code › Download ZIP**), puis **extraire** le ZIP (clic droit › Extraire tout). Ne pas lancer les `.bat` depuis l'intérieur du ZIP.
+- Ensuite, mêmes étapes que ci-dessus : WampServer au vert, `installer-base.bat`, `lancer-site.bat`. Si Windows affiche « Windows a protégé votre ordinateur », cliquer sur **Informations complémentaires › Exécuter quand même**.
+- Si son MySQL a un mot de passe ou un autre port : copier `backend/.env.example` en `backend/.env` et changer `DB_MOT_DE_PASSE` ou `DB_PORT`.
+
 **Sans serveur ni base** : dans `assets/js/config.js`, mettre `apiMode: 'mock'`, puis double-cliquer sur `index.html`. Les données fictives sont alors gardées dans le navigateur.
 
 ### Comptes de démonstration (base de démonstration seulement)

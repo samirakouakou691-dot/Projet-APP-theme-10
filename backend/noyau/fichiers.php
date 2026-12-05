@@ -67,9 +67,8 @@ function enregistrer_image(array $f, string $champ, string $sousDossier, int $oc
     [$largeur, $hauteur] = [imagesx($image), imagesy($image)];
     if (max($largeur, $hauteur) > $coteMax) {
         $ratio = $coteMax / max($largeur, $hauteur);
-        $reduite = imagescale($image, max(1, (int) round($largeur * $ratio)), max(1, (int) round($hauteur * $ratio)));
-        imagedestroy($image);
-        $image = $reduite;
+        // Pas d'imagedestroy() : depuis PHP 8 l'image est libérée toute seule, et PHP 8.5 signale cette fonction comme dépassée
+        $image = imagescale($image, max(1, (int) round($largeur * $ratio)), max(1, (int) round($hauteur * $ratio)));
     }
     // PNG, WebP et GIF peuvent avoir de la transparence (logos) : on les garde en PNG
     $transparent = $type !== 'image/jpeg';
@@ -85,7 +84,7 @@ function enregistrer_image(array $f, string $champ, string $sousDossier, int $oc
     } else {
         $ok = imagejpeg($image, $dossier . '/' . $nom, 85);
     }
-    imagedestroy($image);
+    unset($image);                                                   // libère la mémoire de l'image
     if (!$ok) {
         erreur(500, 'Impossible d’enregistrer l’image sur le serveur.');
     }
