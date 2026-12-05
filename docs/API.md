@@ -58,7 +58,7 @@ Exemple de 422 :
 Création exacte des tables : `backend/database/01_structure.sql` (28 tables, avec en plus `sessions`, `tentatives_connexion`, `reinitialisations`, `sauvegardes` et `envois_simules` pour le fonctionnement interne).
 
 
-**utilisateurs** : `id`, `numero` (ex. `ADH-0007`, attribué à la validation), `nom`, `prenoms`, `email` (unique), `telephone`, `mot_de_passe` (**haché** : bcrypt ou `password_hash`), `role`, `poste`, `statut` (`attente` | `actif` | `suspendu` | `radie`), `date_adhesion`, `date_demande`, `photo` (URL), `motivation`, `preferences` (JSON : `rappels_email`, `rappels_sms`)
+**utilisateurs** : `id`, `numero` (ex. `ADH-0007`, attribué à la validation), `nom`, `prenoms`, `email` (unique), `telephone`, `mot_de_passe` (**haché** : bcrypt ou `password_hash`), `mot_de_passe_provisoire` (1 = donné par le bureau, à changer), `role`, `poste`, `statut` (`attente` | `actif` | `suspendu` | `radie`), `date_adhesion`, `date_demande`, `photo` (URL), `motivation`, `preferences` (JSON : `rappels_email`, `rappels_sms`)
 **utilisateur_permissions** (`utilisateur_id`, `permission`) · **groupes** (`id`, `nom`, `description`) · **utilisateur_groupes** (`utilisateur_id`, `groupe_id`)
 **activites** : `id`, `titre`, `description`, `date`, `heure`, `lieu`, `places`, `publique`, `statut` (`prevue` | `annulee`), `motif_annulation`. La cotisation d'une activité payante n'est pas une colonne : c'est la cotisation dont `activite_id` vaut l'id de l'activité (évite une double référence entre les deux tables).
 **inscriptions** : `activite_id`, `membre_id`, `date`, `reponse` (`oui` | `non` | `peut_etre` | null), `justification`, `presence` (`P` | `A` | `E` | null)
@@ -74,7 +74,7 @@ Création exacte des tables : `backend/database/01_structure.sql` (28 tables, av
 **sondages** : `id`, `question`, `date_fin`, `ferme`, `cree_le` · **sondage_options** (`id`, `sondage_id`, `libelle`) · **votes** (`sondage_id`, `membre_id`, `option_id`, unique par membre)
 **notifications** : `id`, `cible_type` (`tous` | `membre` | `groupe` | `bureau`), `cible_id`, `titre`, `texte`, `date`, `lien` · **notifications_lues** (`notification_id`, `utilisateur_id`)
 **envois** : `id`, `canal`, `cible` (JSON), `cible_libelle`, `sujet`, `message`, `date`, `auteur`, `nb_destinataires`
-**journal** : `id`, `date`, `auteur`, `action` · **parametres** (une ligne) : `nom`, `sigle`, `slogan`, `mission`, `devise`, `annee`, `email`, `telephone`, `adresse`, `date_creation`, `logo`
+**journal** : `id`, `date`, `auteur`, `action` · **parametres** (une ligne) : `nom`, `sigle`, `slogan`, `mission`, `devise`, `annee`, `email`, `telephone`, `adresse`, `date_creation`, `logo`, `mode_demo` (1 = base de démonstration, mis par l'installateur)
 
 Valeurs fixes (postes, modes de paiement, catégories…) : `assets/js/core/constantes.js`. Le backend doit accepter **les mêmes textes**.
 
@@ -107,16 +107,16 @@ Légende des droits : **public** = sans connexion · **connecté** = tout compte
 | POST | `/auth/deconnexion` | connecté | | `{ ok: true }` |
 | GET | `/auth/moi` | connecté | | `utilisateur` (sans mot de passe) |
 | POST | `/auth/adhesion` | public | `{ nom, prenoms, email, telephone, mot_de_passe, motivation }` | `{ message }`, compte créé en `attente` |
-| POST | `/auth/mot-de-passe-oublie` | public | `{ email }` | `{ message }` (+ `lien_demo` si `MODE_DEMO=1`) |
+| POST | `/auth/mot-de-passe-oublie` | public | `{ email }` | `{ message }` (+ `lien_demo` dans la base de démonstration seulement, jamais dans une vraie base) |
 | POST | `/auth/reinitialiser` | public | `{ jeton, mot_de_passe }` | `{ message }` |
 
-`utilisateur` : `{ id, numero, nom, prenoms, email, telephone, role, poste, statut, date_adhesion, date_demande, groupes: [ids], permissions: [], photo, motivation, preferences }`
+`utilisateur` : `{ id, numero, nom, prenoms, email, telephone, role, poste, statut, date_adhesion, date_demande, groupes: [ids], permissions: [], photo, motivation, preferences, mot_de_passe_provisoire }` (`mot_de_passe_provisoire` vrai : le site affiche un bandeau qui demande de le changer)
 
 ### Site public
 
 | Méthode | Chemin | Réponse |
 |---|---|---|
-| GET | `/public/parametres` | `parametres` + `mode_demo` (vrai si `MODE_DEMO=1` : le site affiche les comptes de démo et signale les paiements simulés) |
+| GET | `/public/parametres` | `parametres` + `mode_demo` (vrai pour une base de démonstration : le site affiche les comptes de démo et le paiement simulé) |
 | GET | `/public/accueil` | `{ parametres, chiffres: { membres, activites, annees, commissions }, activites: [3 activités publiques à venir], annonces: [3 annonces publiques], bureau: [{ id, nom, prenoms, poste, photo }] }` |
 | GET | `/public/activites` | `{ a_venir: [activite], passees: [activite] }` (publiques, non annulées) |
 | GET | `/public/annonces` | `[annonce]` publiques |
@@ -139,7 +139,7 @@ Légende des droits : **public** = sans connexion · **connecté** = tout compte
 |---|---|---|---|---|
 | GET | `/moi/cotisations` | membre | | `[{ id, libelle, montant, echeance, periode, activite: {id, titre} \| null, paye, reste, etat }]` |
 | GET | `/moi/paiements` | membre | | `[paiement]` |
-| POST | `/moi/paiements` | membre | `{ cotisation_id, montant, operateur, telephone }` | `{ statut: 'valide', paiement }` **ou** `{ statut: 'en_attente', url_paiement }` |
+| POST | `/moi/paiements` | membre | `{ cotisation_id, montant, operateur, telephone }` | `{ statut: 'valide', paiement }` **ou** `{ statut: 'en_attente', url_paiement }` | Vraie base (sans agrégateur) : **409**, le membre paie le trésorier.
 | GET | `/moi/messages` | membre | | `[message]` |
 | GET | `/activites?periode=a_venir\|passees\|toutes` | connecté | | `[activite]` (annulées cachées aux simples membres) |
 | POST | `/activites/:id/inscription` | membre | | `activite` |
@@ -169,9 +169,10 @@ Légende des droits : **public** = sans connexion · **connecté** = tout compte
 | GET | `/admin/tableau-de-bord` | bureau | `{ membres: {actifs, attente, suspendus, radies, total}, finances: {recettes, depenses, solde, attendu, encaisse, taux}, par_mois: [{mois:'2026-11', recettes, depenses, solde}] (6 derniers mois), presences: {P, A, E}, activites_a_venir: [activite], impayes: {nombre, en_retard, montant}, messages_non_repondus, derniers_paiements: [paiement], journal: [6 dernières lignes] }` |
 | GET | `/membres?q=&statut=&groupe=` | membres | `[utilisateur]` (rôle membre) |
 | GET | `/membres/:id` | membres | `utilisateur` + `cotisations` (situation), `paiements`, `activites` (nombre) |
-| POST | `/membres` | membres | `{ nom, prenoms, email, telephone, poste, groupes, permissions }` → `utilisateur` (statut `actif`, numéro attribué, invitation envoyée par e-mail ; + `mot_de_passe_temporaire` si `MODE_DEMO=1`) |
+| POST | `/membres` | membres | `{ nom, prenoms, email, telephone, poste, groupes, permissions }` → `utilisateur` + `mot_de_passe_temporaire` (statut `actif`, numéro attribué ; le mot de passe provisoire est montré **une fois** au bureau, qui le transmet) |
 | PUT | `/membres/:id` | membres | mêmes champs ; `permissions` pris en compte seulement si l'auteur a `administration` |
 | PUT | `/membres/:id/statut` | membres | `{ statut, motif }` → `utilisateur` (validation : numéro + date d'adhésion + notification) |
+| POST | `/membres/:id/mot-de-passe` | membres | → `{ message, mot_de_passe_temporaire }` : nouveau mot de passe provisoire, sessions fermées. 403 pour un membre du bureau si l'auteur n'a pas `administration` ; 409 pour soi-même |
 | DELETE | `/membres/:id` | membres | `{ ok }` |
 | GET / POST | `/groupes` | connecté / membres | `[{ id, nom, description, nb_membres }]` / `{ nom, description }` |
 | PUT / DELETE | `/groupes/:id` | membres | |
@@ -210,6 +211,7 @@ Légende des droits : **public** = sans connexion · **connecté** = tout compte
 | GET | `/comptes` | administration | comptes `admin` + membres ayant des droits |
 | POST | `/comptes` | administration | `{ nom, prenoms, email, mot_de_passe, permissions }` (crée un `admin`) |
 | PUT | `/comptes/:id/permissions` | administration | `{ permissions }` |
+| POST | `/comptes/:id/mot-de-passe` | administration | → `{ message, mot_de_passe_temporaire }` (comptes admin et bureau ; 409 pour soi-même) |
 | DELETE | `/comptes/:id` | administration | comptes `admin` seulement, pas soi-même |
 | PUT | `/parametres` | administration | `{ nom, sigle, slogan, mission, devise, annee, email, telephone, adresse }` → `parametres` |
 | POST / DELETE | `/parametres/logo` | administration | multipart `logo` → `parametres` |
@@ -228,4 +230,4 @@ Le backend PHP fourni est déjà branché (`apiMode: 'http'`, `apiBaseUrl: 'api'
 
 - **Revenir à la démo sans serveur** (double-clic sur `index.html`, sans WampServer) : `apiMode: 'mock'`.
 - **Utiliser un autre backend** (par exemple sur une autre adresse) : mettre son adresse dans `apiBaseUrl`, l'ajouter dans `connect-src` de la Content-Security-Policy des trois fichiers HTML, et vérifier les mêmes scénarios que `docs/TESTS.md`.
-- **Mise en ligne** : `MODE_DEMO=0` dans `backend/.env` (les comptes de démo disparaissent alors d'eux-mêmes de la page de connexion). Détails : [BACKEND.md](BACKEND.md), section 7.
+- **Mise en ligne** : installer une **vraie base** (`installer-base.bat`, choix 2, ou `installer.php --vide`) : pas de comptes de démo, rien d'affiché sur la page de connexion. Détails : [BACKEND.md](BACKEND.md), sections 2 et 7.

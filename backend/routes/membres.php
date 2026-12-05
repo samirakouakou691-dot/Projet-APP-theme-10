@@ -78,7 +78,7 @@ route('POST', '/membres', function (array $req) {
     $moi = exiger($req, 'membres');
     $d = $req['donnees'];
     valider_membre($d, null);
-    $temporaire = 'Bienvenue' . random_int(100000, 999999);          // mot de passe provisoire, à changer à la 1re connexion
+    $temporaire = mot_de_passe_provisoire();                         // à transmettre au membre, qui le changera
     $id = transaction(function () use ($d, $moi, $temporaire) {
         $id = inserer('utilisateurs', [
             'nom'           => texte($d['nom'], 100),
@@ -86,6 +86,7 @@ route('POST', '/membres', function (array $req) {
             'email'         => mb_strtolower(texte($d['email'], 190)),
             'telephone'     => texte($d['telephone'], 30),
             'mot_de_passe'  => hacher_mot_de_passe($temporaire),
+            'mot_de_passe_provisoire' => 1,
             'role'          => 'membre',
             'poste'         => in_array($d['poste'] ?? '', POSTES, true) ? $d['poste'] : 'Membre',
             'statut'        => 'actif',
@@ -108,10 +109,43 @@ route('POST', '/membres', function (array $req) {
         . "\n\nPensez à le changer dans « Mon profil » dès votre première connexion.");
     journaliser($req, 'Membre ajouté : ' . nom_complet($x));
     $o = rep_utilisateur($x);
-    if (config_vrai('MODE_DEMO')) {
-        $o['mot_de_passe_temporaire'] = $temporaire;                 // DÉMO SEULEMENT : affiché à l'écran au lieu d'un vrai e-mail
-    }
+    // Montré UNE fois au membre du bureau qui a créé le compte : il le transmet (WhatsApp, en main propre).
+    // Il n'est enregistré nulle part en clair. Le membre devra le changer à sa première connexion.
+    $o['mot_de_passe_temporaire'] = $temporaire;
     return $o;
+});
+
+/**
+ * Donne un nouveau mot de passe provisoire à un compte (mot de passe oublié sans e-mail).
+ * Garde-fou : un compte qui a des droits (bureau) ou un compte administrateur ne peut être
+ * réinitialisé que par quelqu'un qui a le droit « administration ». Sinon, une personne qui
+ * gère seulement les membres pourrait prendre le compte du président.
+ */
+function nouveau_mot_de_passe_provisoire(array $req, array $moi, array $x): array
+{
+    if ((int) $x['id'] === (int) $moi['id']) {
+        erreur(409, 'Pour votre propre compte, utilisez Mon profil › Sécurité.');
+    }
+    if (($x['role'] === 'admin' || $x['permissions']) && !a_perm($moi, 'administration')) {
+        erreur(403, 'Seul un administrateur peut réinitialiser le mot de passe d’un membre du bureau.');
+    }
+    $temporaire = mot_de_passe_provisoire();
+    sql('UPDATE utilisateurs SET mot_de_passe = ?, mot_de_passe_provisoire = 1 WHERE id = ?', [hacher_mot_de_passe($temporaire), $x['id']]);
+    sql('DELETE FROM tentatives_connexion WHERE email = ?', [$x['email']]);     // le verrou éventuel est levé
+    sql('DELETE FROM reinitialisations WHERE utilisateur_id = ?', [$x['id']]);  // les anciens liens ne servent plus
+    fermer_sessions((int) $x['id']);                                            // déconnecte tous ses appareils
+    journaliser($req, 'Nouveau mot de passe provisoire : ' . nom_complet($x));
+    return ['message' => 'Nouveau mot de passe provisoire créé.', 'mot_de_passe_temporaire' => $temporaire];
+}
+
+/* POST /membres/:id/mot-de-passe -> nouveau mot de passe provisoire pour un membre */
+route('POST', '/membres/:id/mot-de-passe', function (array $req) {
+    $moi = exiger($req, 'membres');
+    $x = trouver_utilisateur($req['params']['id']);
+    if ($x['role'] !== 'membre') {
+        erreur(403, 'Les comptes administrateurs se gèrent dans Administration.');
+    }
+    return nouveau_mot_de_passe_provisoire($req, $moi, $x);
 });
 
 /* PUT /membres/:id -> les droits ne sont pris en compte que si l'auteur a « administration » */

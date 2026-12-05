@@ -67,7 +67,7 @@ LG.router = (function () {
     try {
       var html = await def.rendu(ctx());
       if (jeton !== compteurRendu) return;               // une autre page a été demandée entre-temps
-      etat.conteneur.innerHTML = html;
+      etat.conteneur.innerHTML = bandeauMotDePasse(adresse) + html;
       LG.ui.apresRendu(etat.conteneur);
       if (def.apres) def.apres(etat.conteneur, ctx());
     } catch (err) {
@@ -81,6 +81,19 @@ LG.router = (function () {
     else window.scrollTo(0, 0);
     var nom = (LG.parametres && LG.parametres.nom) || 'Le Grin';
     document.title = (def.titre ? def.titre + ' · ' : '') + nom;
+  }
+
+  // Bandeau d'avertissement tant que le mot de passe est provisoire (donné par le bureau),
+  // seulement dans les espaces connectés, et pas sur la page où on le change.
+  function bandeauMotDePasse(adresse) {
+    var x = LG.session && LG.session.utilisateur();
+    if (!x || !x.mot_de_passe_provisoire || !document.getElementById('app-shell')) return '';
+    var admin = location.pathname.indexOf('admin.html') !== -1;
+    if (admin && adresse.page === 'mon-compte') return '';
+    if (!admin && adresse.page === 'profil' && adresse.params.onglet === 'securite') return '';
+    var lien = admin ? '#/mon-compte' : '#/profil?onglet=securite';
+    return LG.ui.alerte('Votre mot de passe est provisoire. Choisissez-en un nouveau, connu de vous seul.', 'warning',
+      '<a class="btn btn-primary btn-sm" href="' + lien + '">Changer mon mot de passe</a>') + '<div class="mb-3"></div>';
   }
 
   // Exécute une fonction de page et affiche l'erreur éventuelle

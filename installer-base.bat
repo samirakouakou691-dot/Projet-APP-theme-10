@@ -1,7 +1,9 @@
 @echo off
 REM =====================================================================
-REM  Le Grin : cree (ou recree) la base MySQL "legrin" dans WampServer
-REM  avec les donnees de demonstration.
+REM  Le Grin : cree (ou recree) la base MySQL "legrin" dans WampServer.
+REM  Deux choix :
+REM    1 = base de DEMONSTRATION (donnees fictives, comptes de demo)
+REM    2 = VRAIE base (vide, un seul compte administrateur a votre e-mail)
 REM  ATTENTION : toutes les donnees existantes de la base sont effacees.
 REM  Avant de lancer : WampServer doit etre demarre (icone VERTE).
 REM =====================================================================
@@ -26,13 +28,26 @@ echo  ============================================================
 echo    Le Grin - installation de la base de donnees
 echo  ============================================================
 echo.
-echo    Toutes les donnees actuelles de la base "legrin" seront
-echo    EFFACEES et remplacees par les donnees de demonstration.
+echo    1 = base de DEMONSTRATION : donnees fictives, comptes de demo
+echo        affiches sur la page de connexion (soutenance, essais)
+echo    2 = VRAIE base : vide, un seul compte administrateur a VOTRE
+echo        e-mail, aucun compte de demo (vraie association)
 echo.
-choice /c ON /m "   Continuer"
-if errorlevel 2 exit /b 0
+echo    ATTENTION : toutes les donnees actuelles de la base "legrin"
+echo    seront EFFACEES.
+echo.
+choice /c 12A /m "   Votre choix (A = annuler)"
+if errorlevel 3 exit /b 0
+if errorlevel 2 goto vraie_base
 
 echo.
-"%PHP%" backend\outils\installer.php %*
+"%PHP%" backend\outils\installer.php
+goto fin
+
+:vraie_base
+echo.
+"%PHP%" backend\outils\installer.php --vide
+
+:fin
 echo.
 pause

@@ -14,12 +14,16 @@ Le frontend garde aussi un **faux serveur de démonstration** intégré, pour mo
 
 **Avec le vrai backend (réglage actuel)**
 1. Démarrer **WampServer** et attendre l'icône verte (MySQL).
-2. Première fois seulement : double-cliquer sur `installer-base.bat` (crée la base `legrin` avec les données de démonstration).
+2. Première fois seulement : double-cliquer sur `installer-base.bat` et choisir :
+   - **1 = base de démonstration** : membres fictifs et comptes de démo, pour montrer le site (soutenance) ;
+   - **2 = vraie base** : aucune donnée, aucun compte de démo. Un seul compte administrateur est créé avec votre e-mail et un **mot de passe provisoire** affiché dans la fenêtre (à noter, puis à changer dans **Mon compte**).
 3. Double-cliquer sur `lancer-site.bat` : le site s'ouvre sur `http://localhost:8080`. La fenêtre affiche aussi une adresse du type `http://192.168.1.20:8080` à taper sur un téléphone connecté au même Wi-Fi.
 
 **Sans serveur ni base** : dans `assets/js/config.js`, mettre `apiMode: 'mock'`, puis double-cliquer sur `index.html`. Les données fictives sont alors gardées dans le navigateur.
 
-### Comptes de démonstration
+### Comptes de démonstration (base de démonstration seulement)
+
+Ces comptes et l'encadré qui les affiche sur la page de connexion n'existent **que dans la base de démonstration** (choix 1). Dans une vraie base (choix 2), la page de connexion n'affiche aucun identifiant.
 
 | Profil | E-mail | Mot de passe | Ce qu'on voit |
 |---|---|---|---|
@@ -29,6 +33,15 @@ Le frontend garde aussi un **faux serveur de démonstration** intégré, pour mo
 
 Autres comptes : `esther@club.ci` / `passe1234` (présidente, tous les droits du bureau), `koffi@club.ci` / `koffi1234` (secrétaire général).
 Une seule page de connexion : chacun arrive automatiquement dans son espace.
+
+### Comptes dans une vraie base
+
+1. L'administrateur se connecte avec le mot de passe provisoire de l'installation, puis le change dans **Administration › Mon compte**.
+2. Pour chaque membre du bureau : **Membres › Ajouter un membre**, avec son poste et ses droits. Le site affiche **une seule fois** son mot de passe provisoire : le lui transmettre (en main propre ou par WhatsApp).
+3. À sa première connexion, un bandeau lui demande de choisir son propre mot de passe.
+4. Mot de passe oublié : le bureau lui crée un nouveau mot de passe provisoire depuis sa fiche (**Membres**) ou depuis **Administration › Comptes** pour un compte du bureau.
+
+Dans une vraie base, le paiement en ligne est désactivé : le membre paie le trésorier, qui enregistre le paiement, et le reçu apparaît dans l'espace du membre.
 Avant une présentation : relancer `installer-base.bat` remet les données de départ (en mode `mock` : **Administration › Sauvegardes › Réinitialiser la démo**).
 
 ---
@@ -52,7 +65,8 @@ Avant une présentation : relancer `installer-base.bat` remet les données de d�
 - Activités : création (avec participation payante), inscrits, **appel avec les motifs d'absence**, annulation (inscrits prévenus), feuille d'émargement.
 - Réunions : convocations, comptes rendus, archives de documents, tâches assignées.
 - Communication : messages reçus, envois groupés (notification, e-mail, SMS, WhatsApp), annonces, sondages.
-- Administration : comptes et droits, paramètres et logo, sauvegardes, journal d'activité.
+- Administration : comptes et droits, mots de passe provisoires, paramètres et logo, sauvegardes, journal d'activité.
+- Mon compte : coordonnées et mot de passe de la personne connectée.
 
 **Partout** : pensé d'abord pour le téléphone (menu coulissant + barre d'onglets en bas), mode clair et sombre, accessible au clavier, police et bibliothèques incluses (fonctionne sans internet).
 

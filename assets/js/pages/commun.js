@@ -97,6 +97,20 @@ LG.commun = (function () {
     }).join('') + '</div>';
   }
 
+  // Montre UNE fois les identifiants d'un compte (mot de passe provisoire à transmettre)
+  function montrerIdentifiants(email, motDePasse) {
+    setTimeout(function () {                      // laisse la fenêtre précédente se fermer
+      ui.modal({ titre: 'Identifiants à transmettre', taille: 's',
+        contenu: '<p>Transmettez ces identifiants à la personne (WhatsApp, en main propre). Ce mot de passe ne sera plus jamais affiché.</p>' +
+          '<div class="receipt mt-2"><div class="receipt-body">' +
+            '<div class="receipt-row"><span>E-mail</span><b>' + esc(email) + '</b></div>' +
+            '<div class="receipt-row"><span>Mot de passe provisoire</span><b>' + esc(motDePasse) + '</b></div>' +
+          '</div></div>' +
+          '<p class="text-small text-muted mt-2">À sa première connexion, le site lui demandera d’en choisir un nouveau, connu de cette personne seule.</p>',
+        pied: '<button type="button" class="btn btn-primary" data-modal-close>J’ai noté</button>' });
+    }, 200);
+  }
+
   // Indique la page de démo (bandeau discret) quand le site tourne sans backend
   function bandeauDemo() {
     if (LG.config.apiMode !== 'mock') return '';
@@ -104,5 +118,6 @@ LG.commun = (function () {
   }
 
   return { urlVerification: urlVerification, recu: recu, ouvrirRecu: ouvrirRecu, carteMembre: carteMembre, texteEcheance: texteEcheance,
-    ouvrirLecture: ouvrirLecture, telechargerDocument: telechargerDocument, listeDocuments: listeDocuments, bandeauDemo: bandeauDemo };
+    ouvrirLecture: ouvrirLecture, telechargerDocument: telechargerDocument, listeDocuments: listeDocuments, bandeauDemo: bandeauDemo,
+    montrerIdentifiants: montrerIdentifiants };
 })();

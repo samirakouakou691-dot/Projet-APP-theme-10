@@ -7,7 +7,8 @@
    Lancement : double-clic sur installer-base.bat (à la racine du projet),
    ou dans un terminal :
        php backend/outils/installer.php            (avec les données de démo)
-       php backend/outils/installer.php --vide     (base vide + un compte admin)
+       php backend/outils/installer.php --vide     (VRAIE base vide + un compte admin :
+                                                    demande l'e-mail, ou --email=vous@exemple.ci)
        php backend/outils/installer.php --verifier (vérifie seulement la connexion)
    ATTENTION : l'installation EFFACE toutes les données existantes.
    ===================================================================== */
@@ -25,6 +26,13 @@ date_default_timezone_set(config('FUSEAU_HORAIRE') ?: 'Africa/Abidjan');
 $options = array_slice($argv, 1);
 $verifierSeulement = in_array('--verifier', $options, true);
 $baseVide = in_array('--vide', $options, true);
+// --email=... : e-mail du premier administrateur (sinon il est demandé à l'écran)
+$emailAdmin = '';
+foreach ($options as $o) {
+    if (str_starts_with($o, '--email=')) {
+        $emailAdmin = strtolower(trim(substr($o, 8)));
+    }
+}
 
 /** Affiche une ligne dans le terminal. */
 function dire(string $texte): void
@@ -96,18 +104,39 @@ try {
     dire('Tables créées (' . $n . ' instructions).');
 
     if ($baseVide) {
-        // Base vide : seulement les paramètres et un administrateur à personnaliser ensuite
-        $pdo->exec("INSERT INTO parametres (id, nom, devise, mission) VALUES (1, 'Mon association', 'FCFA', '')");
-        $mdp = 'Admin' . random_int(100000, 999999);
-        $stmt = $pdo->prepare("INSERT INTO utilisateurs (nom, prenoms, email, telephone, mot_de_passe, role, statut, date_adhesion, preferences)
-                               VALUES ('Administrateur', '', 'admin@association.ci', '', ?, 'admin', 'actif', CURDATE(), '{\"rappels_email\": true, \"rappels_sms\": false}')");
-        $stmt->execute([password_hash($mdp, PASSWORD_DEFAULT)]);
+        // VRAIE base : aucun compte de démo, mode_demo = 0, un seul administrateur
+        $annee = (int) date('n') >= 9 ? date('Y') . '-' . (date('Y') + 1) : (date('Y') - 1) . '-' . date('Y');
+        $pdo->prepare("INSERT INTO parametres (id, nom, sigle, slogan, mission, devise, annee, mode_demo)
+                       VALUES (1, 'Le Grin', 'LG', 'On est ensemble', '', 'FCFA', ?, 0)")->execute([$annee]);
+
+        // E-mail du premier administrateur : option --email=..., sinon question à l'écran
+        while (!filter_var($emailAdmin, FILTER_VALIDATE_EMAIL)) {
+            if (!stream_isatty(STDIN)) {
+                $emailAdmin = 'admin@association.ci';            // lancement automatique (sans clavier)
+                break;
+            }
+            echo 'E-mail du premier administrateur (le vôtre) : ';
+            $emailAdmin = strtolower(trim((string) fgets(STDIN)));
+            if (!filter_var($emailAdmin, FILTER_VALIDATE_EMAIL)) {
+                dire('  Adresse invalide, recommencez (exemple : prenom.nom@gmail.com).');
+            }
+        }
+
+        // Mot de passe provisoire tiré au hasard : le site demandera de le changer
+        $mdp = 'Bienvenue' . random_int(10000000, 99999999);
+        $stmt = $pdo->prepare("INSERT INTO utilisateurs (nom, prenoms, email, telephone, mot_de_passe, mot_de_passe_provisoire, role, statut, date_adhesion, preferences)
+                               VALUES ('Administrateur', '', ?, '', ?, 1, 'admin', 'actif', CURDATE(), '{\"rappels_email\": true, \"rappels_sms\": false}')");
+        $stmt->execute([$emailAdmin, password_hash($mdp, PASSWORD_DEFAULT)]);
         $id = (int) $pdo->lastInsertId();
         foreach (['membres', 'finances', 'activites', 'reunions', 'communication', 'administration'] as $p) {
             $pdo->prepare('INSERT INTO utilisateur_permissions (utilisateur_id, permission) VALUES (?, ?)')->execute([$id, $p]);
         }
-        dire('Base vide créée. Compte administrateur : admin@association.ci / ' . $mdp);
-        dire('  -> Notez ce mot de passe et changez-le dès la première connexion (Mon profil).');
+        dire('');
+        dire('VRAIE base créée (aucun compte de démonstration).');
+        dire('  Compte administrateur : ' . $emailAdmin);
+        dire('  Mot de passe provisoire : ' . $mdp);
+        dire('  -> Notez-le. À la première connexion, le site vous demandera d’en choisir un autre.');
+        dire('  -> Ensuite : Membres › Ajouter un membre, pour donner à chaque membre du bureau SON compte.');
     } else {
         $n = executer_fichier_sql($pdo, $dossierSql . '/02_donnees_demo.sql');
         dire('Données de démonstration importées (' . $n . ' instructions).');

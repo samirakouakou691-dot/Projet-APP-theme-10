@@ -166,6 +166,7 @@ window.LG = window.LG || {};
       creer: function (d) { return post('/membres', d); },
       modifier: function (id, d) { return put('/membres/' + id, d); },
       statut: function (id, d) { return put('/membres/' + id + '/statut', d); },     // { statut, motif }
+      motDePasseProvisoire: function (id) { return post('/membres/' + id + '/mot-de-passe'); },
       supprimer: function (id) { return del('/membres/' + id); }
     },
     groupes: {
@@ -215,6 +216,7 @@ window.LG = window.LG || {};
       liste: function () { return get('/comptes'); },
       creer: function (d) { return post('/comptes', d); },
       permissions: function (id, d) { return put('/comptes/' + id + '/permissions', d); },
+      motDePasseProvisoire: function (id) { return post('/comptes/' + id + '/mot-de-passe'); },
       supprimer: function (id) { return del('/comptes/' + id); }
     },
     parametres: {

@@ -71,6 +71,7 @@ CREATE TABLE parametres (
   adresse       VARCHAR(255) NOT NULL DEFAULT '',
   date_creation DATE         NULL,                          -- sert à calculer « X années d'existence »
   logo          VARCHAR(255) NULL,                          -- chemin du logo, ex. uploads/logos/abc.png
+  mode_demo     TINYINT(1)   NOT NULL DEFAULT 0,            -- 1 = base de DÉMONSTRATION (comptes de démo affichés, paiements simulés)
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -86,6 +87,7 @@ CREATE TABLE utilisateurs (
   email          VARCHAR(190) NOT NULL,                     -- toujours enregistré en minuscules
   telephone      VARCHAR(30)  NOT NULL DEFAULT '',
   mot_de_passe   VARCHAR(255) NOT NULL,                     -- HACHÉ avec password_hash() (jamais en clair)
+  mot_de_passe_provisoire TINYINT(1) NOT NULL DEFAULT 0,    -- 1 = donné par le bureau : le site demande de le changer
   role           ENUM('membre','admin') NOT NULL DEFAULT 'membre',
   poste          VARCHAR(40)  NULL,                         -- Président(e), Trésorier(ère)... (NULL pour un admin)
   statut         ENUM('attente','actif','suspendu','radie') NOT NULL DEFAULT 'attente',

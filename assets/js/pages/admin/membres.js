@@ -82,6 +82,8 @@ LG.pages.admin = LG.pages.admin || {};
     var m = await LG.api.membres.detail(id);
     var moi = LG.session.utilisateur();
     var boutonsStatut = [];
+    // Nouveau mot de passe provisoire : pas pour soi-même ; pour un membre du bureau, seulement avec le droit Administration
+    var peutReinitialiser = m.id !== moi.id && (!m.permissions.length || LG.session.a('administration'));
     if (m.statut === 'attente') boutonsStatut.push(['actif', 'Valider l’adhésion', 'btn-success'], ['radie', 'Refuser', 'btn-outline']);
     if (m.statut === 'actif') boutonsStatut.push(['suspendu', 'Suspendre', 'btn-outline'], ['radie', 'Radier', 'btn-outline']);
     if (m.statut === 'suspendu' || m.statut === 'radie') boutonsStatut.push(['actif', 'Réactiver', 'btn-success']);
@@ -94,6 +96,8 @@ LG.pages.admin = LG.pages.admin || {};
       contenu: '<div class="row mb-3">' + ui.avatar(m, 'lg') + '<div class="list-main"><div class="list-title">' + esc(m.numero || 'Numéro attribué à la validation') + '</div>' +
           '<div class="list-sub">' + (m.date_adhesion ? 'Membre depuis le ' + esc(u.formatDate(m.date_adhesion)) : 'Demande du ' + esc(u.formatDate(m.date_demande))) + ' · ' + u.pluriel(m.activites, 'activité') + '</div></div>' + ui.badgeStatut(m.statut) + '</div>' +
         (m.id !== moi.id && boutonsStatut.length ? '<div class="row mb-3">' + boutonsStatut.map(function (b) { return '<button type="button" class="btn btn-sm ' + b[2] + '" data-modal-action="statut" data-statut="' + b[0] + '">' + esc(b[1]) + '</button>'; }).join('') + '</div>' : '') +
+        (peutReinitialiser ? '<div class="row mb-3"><button type="button" class="btn btn-sm btn-outline" data-modal-action="mot-de-passe">' + ic('cadenas', 'ico-sm') + 'Nouveau mot de passe provisoire</button>' +
+          (m.mot_de_passe_provisoire ? ui.badge('Mot de passe provisoire pas encore changé', 'warning') : '') + '</div>' : '') +
         (m.motivation ? ui.alerte('Motivation : ' + m.motivation, 'info', '', 'message') + '<div class="mb-2"></div>' : '') +
         '<form class="form" novalidate>' + champsIdentite(m) + champsDroits(m) + '</form>' +
         '<div class="divider mt-3"></div><h4 class="mt-2 mb-2">Situation des cotisations</h4>' + situation,
@@ -116,6 +120,13 @@ LG.pages.admin = LG.pages.admin || {};
           var x = await LG.api.membres.statut(m.id, { statut: s });
           ui.toast(u.nomComplet(m) + ' : ' + C.STATUTS[s].libelle + (x.numero && s === 'actif' ? ' (n° ' + x.numero + ')' : '') + '.');
           modal.fermer(); LG.shell.rafraichirCompteurs(); ctx.rafraichir();
+        },
+        // Mot de passe oublié sans e-mail : le bureau donne un nouveau mot de passe provisoire
+        'mot-de-passe': async function (b, modal) {
+          if (!(await ui.confirmer({ titre: 'Nouveau mot de passe provisoire', message: 'Créer un nouveau mot de passe provisoire pour ' + u.nomComplet(m) + ' ?\nSon mot de passe actuel ne marchera plus et ses appareils seront déconnectés.', bouton: 'Créer' }))) return;
+          var r = await LG.api.membres.motDePasseProvisoire(m.id);
+          modal.fermer();
+          LG.commun.montrerIdentifiants(m.email, r.mot_de_passe_temporaire);
         },
         supprimer: async function (b, modal) {
           if (!(await ui.confirmer({ titre: 'Supprimer définitivement', message: 'Supprimer le compte de ' + u.nomComplet(m) + ' ?\nSes inscriptions sont retirées. Ses paiements restent dans la comptabilité.\nCette action est irréversible : préférez « Radier » pour garder l’historique.', bouton: 'Supprimer', danger: true }))) return;
@@ -198,14 +209,9 @@ LG.pages.admin = LG.pages.admin || {};
           surValidation: async function (d, form) {
             if (!validerIdentite(d, form)) return false;
             var x = await LG.api.membres.creer({ nom: d.nom, prenoms: d.prenoms, email: d.email, telephone: d.telephone, poste: d.poste, groupes: (d.groupes || []).map(Number), permissions: d.permissions || [] });
-            ui.toast(u.nomComplet(x) + ' ajouté(e), n° ' + x.numero + '.');
-            if (x.mot_de_passe_temporaire) {
-              setTimeout(function () {
-                ui.modal({ titre: 'Identifiants de démonstration', taille: 's', contenu: '<p>En mode démo, aucun e-mail n’est envoyé. Communiquez ces identifiants au membre :</p><div class="receipt mt-2"><div class="receipt-body">' +
-                  '<div class="receipt-row"><span>E-mail</span><b>' + esc(x.email) + '</b></div><div class="receipt-row"><span>Mot de passe provisoire</span><b>' + esc(x.mot_de_passe_temporaire) + '</b></div></div></div>',
-                  pied: '<button type="button" class="btn btn-primary" data-modal-close>J’ai noté</button>' });
-              }, 200);
-            }
+            // La fenêtre des identifiants suffit ; sinon (faux serveur ancien) un simple message
+            if (x.mot_de_passe_temporaire) LG.commun.montrerIdentifiants(x.email, x.mot_de_passe_temporaire);
+            else ui.toast(u.nomComplet(x) + ' ajouté(e), n° ' + x.numero + '.');
             ctx.rafraichir();
           }
         });

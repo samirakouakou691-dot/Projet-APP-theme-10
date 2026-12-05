@@ -14,7 +14,8 @@
     { id: 'activites', libelle: 'Activités', icone: 'calendrier', permission: 'activites' },
     { id: 'reunions', libelle: 'Réunions', icone: 'presse', permission: 'reunions' },
     { id: 'communication', libelle: 'Communication', libelleCourt: 'Messages', icone: 'megaphone', permission: 'communication', compteur: 'messages' },
-    { id: 'administration', libelle: 'Administration', libelleCourt: 'Admin', icone: 'bouclier', permission: 'administration' }
+    { id: 'administration', libelle: 'Administration', libelleCourt: 'Admin', icone: 'bouclier', permission: 'administration' },
+    { id: 'mon-compte', libelle: 'Mon compte', icone: 'utilisateur' }          // pour tous : coordonnées et mot de passe
   ];
 
   async function demarrer() {

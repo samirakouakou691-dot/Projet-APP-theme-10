@@ -1,7 +1,9 @@
 <?php
 /* =====================================================================
    Le Grin · backend/config.php
-   Rôle : LES réglages du backend (connexion MySQL, mode démo...).
+   Rôle : LES réglages du backend (connexion MySQL, durée des sessions...).
+   Le mode démonstration ne se règle pas ici : il dépend de la base
+   installée (installer-base.bat, choix 1 = démo, choix 2 = vraie base).
    ---------------------------------------------------------------------
    Les valeurs par défaut ci-dessous marchent avec WampServer tel qu'il
    est installé (utilisateur « root » sans mot de passe).
@@ -15,10 +17,9 @@ declare(strict_types=1);
 const CONFIG_DEFAUT = [
     'DB_HOTE'              => '127.0.0.1',   // adresse du serveur MySQL (127.0.0.1 = ce PC)
     'DB_PORT'              => '3306',        // port de MySQL dans WAMP (MariaDB est sur 3307)
-    'DB_NOM'               => 'legrin',     // nom de la base de données
+    'DB_NOM'               => 'legrin',      // nom de la base de données
     'DB_UTILISATEUR'       => 'root',        // utilisateur MySQL de WAMP
     'DB_MOT_DE_PASSE'      => '',            // vide par défaut dans WAMP
-    'MODE_DEMO'            => '1',           // 1 = e-mails simulés + liens de test renvoyés au site (jamais en ligne !)
     'MODE_DEBUG'           => '0',           // 1 = affiche le détail des erreurs PHP (jamais en ligne !)
     'DUREE_SESSION_HEURES' => '168',         // durée d'une connexion : 168 h = 7 jours
     'ORIGINES_AUTORISEES'  => '',            // autres sites autorisés à appeler l'API (CORS), séparés par des virgules

@@ -86,6 +86,7 @@ LG.pages.admin = LG.pages.admin || {};
           { titre: 'Droits', rendu: function (c) { return '<div class="row">' + c.permissions.map(function (p) { return ui.badge(libellePerm(p), 'neutral'); }).join('') + '</div>'; } },
           { titre: 'Actions', actions: true, rendu: function (c) {
             return '<button type="button" class="btn btn-outline btn-sm" data-action="droits" data-id="' + c.id + '">' + ic('cle', 'ico-sm') + 'Droits</button>' +
+              (c.id !== moi.id ? '<button type="button" class="btn btn-ghost btn-sm" data-action="mdp-compte" data-id="' + c.id + '">' + ic('cadenas', 'ico-sm') + 'Mot de passe</button>' : '') +
               (c.role === 'admin' && c.id !== moi.id ? '<button type="button" class="btn btn-ghost btn-icon btn-sm" data-action="supprimer-compte" data-id="' + c.id + '" aria-label="Supprimer le compte">' + ic('supprimer', 'ico-sm') + '</button>' : '');
           } }
         ], cache.comptes), { icone: 'bouclier', actions: '<button type="button" class="btn btn-primary btn-sm" data-action="nouveau-compte">' + ic('plus', 'ico-sm') + 'Compte administrateur</button>' });
@@ -145,6 +146,13 @@ LG.pages.admin = LG.pages.admin || {};
             ui.toast('Compte créé.'); ctx.rafraichir();
           }
         });
+      },
+      // Nouveau mot de passe provisoire pour un compte du bureau ou un administrateur
+      'mdp-compte': async function (b) {
+        var c = trouver(cache.comptes, b.dataset.id);
+        if (!(await ui.confirmer({ titre: 'Nouveau mot de passe provisoire', message: 'Créer un nouveau mot de passe provisoire pour ' + u.nomComplet(c) + ' ?\nSon mot de passe actuel ne marchera plus et ses appareils seront déconnectés.', bouton: 'Créer' }))) return;
+        var r = await LG.api.comptes.motDePasseProvisoire(c.id);
+        LG.commun.montrerIdentifiants(c.email, r.mot_de_passe_temporaire);
       },
       'supprimer-compte': async function (b, ctx) {
         var c = trouver(cache.comptes, b.dataset.id);

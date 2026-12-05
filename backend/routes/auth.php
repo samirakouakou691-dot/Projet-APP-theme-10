@@ -117,7 +117,7 @@ route('POST', '/auth/adhesion', function (array $req) {
 route('POST', '/auth/mot-de-passe-oublie', function (array $req) {
     $email = mb_strtolower(texte($req['donnees']['email'] ?? '', 190));
     valider(['email' => !email_valide($email) ? 'Adresse e-mail invalide.' : '']);
-    $reponse = ['message' => 'Si un compte existe pour cette adresse, un lien de réinitialisation vient d’être envoyé.'];
+    $reponse = ['message' => 'Si un compte existe pour cette adresse, un lien de réinitialisation vient d’être envoyé. Sans nouvelles, demandez au bureau un nouveau mot de passe provisoire.'];
     $x = ligne('SELECT id, nom, prenoms, email FROM utilisateurs WHERE email = ?', [$email]);
     if ($x) {
         $jeton = aleatoire(32);
@@ -131,8 +131,8 @@ route('POST', '/auth/mot-de-passe-oublie', function (array $req) {
         envoyer_courriel($x['email'], 'Réinitialisation de votre mot de passe',
             'Bonjour ' . nom_complet($x) . ",\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable 1 heure) :\n"
             . url_site() . $lien . "\n\nSi vous n’êtes pas à l’origine de cette demande, ignorez ce message.");
-        if (config_vrai('MODE_DEMO')) {
-            $reponse['lien_demo'] = $lien;                            // DÉMO SEULEMENT : le lien s'affiche à l'écran
+        if (mode_demo()) {
+            $reponse['lien_demo'] = $lien;                            // BASE DE DÉMO SEULEMENT : le lien s'affiche à l'écran
         }
     }
     return $reponse;
@@ -148,7 +148,7 @@ route('POST', '/auth/reinitialiser', function (array $req) {
     }
     valider(['mot_de_passe' => erreur_mot_de_passe($d['mot_de_passe'] ?? '')]);
     $x = trouver_utilisateur($r['utilisateur_id'], 'Compte');
-    sql('UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?', [hacher_mot_de_passe($d['mot_de_passe']), $x['id']]);
+    sql('UPDATE utilisateurs SET mot_de_passe = ?, mot_de_passe_provisoire = 0 WHERE id = ?', [hacher_mot_de_passe($d['mot_de_passe']), $x['id']]);
     sql('DELETE FROM reinitialisations WHERE utilisateur_id = ?', [$x['id']]);   // le lien ne sert qu'une fois
     sql('DELETE FROM tentatives_connexion WHERE email = ?', [$x['email']]);      // le verrou est levé
     fermer_sessions((int) $x['id']);                                             // déconnecte les autres appareils

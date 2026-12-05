@@ -16,26 +16,48 @@ Le contrat détaillé de chaque route (ce que le site envoie et reçoit) est dan
 ## 1. Lancer le site sur ton PC (3 étapes)
 
 1. **Démarrer WampServer** et attendre que son icône, en bas à droite de l'écran, soit **verte**. C'est lui qui fait tourner MySQL.
-2. **Première fois seulement** : double-cliquer sur `installer-base.bat`. Il crée la base `legrin` et la remplit avec les données de démonstration. Répondre `O` à la question.
+2. **Première fois seulement** : double-cliquer sur `installer-base.bat` et choisir le type de base (voir section 2) :
+   - `1` = **base de démonstration** : données fictives, comptes de démo affichés sur la page de connexion ;
+   - `2` = **vraie base** : vide, aucun compte de démo, un seul compte administrateur à **votre** e-mail.
 3. Double-cliquer sur `lancer-site.bat`. Le navigateur s'ouvre sur `http://localhost:8080`. La fenêtre noire affiche aussi l'adresse à taper sur un téléphone connecté au même Wi-Fi.
 
 Pour arrêter : fermer la fenêtre noire. Les données restent dans MySQL.
 
 > `lancer-site.bat` vérifie tout seul que MySQL répond et que la base existe. S'il manque la base, il propose de l'installer.
-> Pour **remettre les données de démonstration à zéro** (avant une présentation) : relancer `installer-base.bat`. Attention, cela efface tout ce qui a été saisi.
+> Pour **remettre les données de démonstration à zéro** (avant une présentation) : relancer `installer-base.bat`, choix `1`. Attention, cela efface tout ce qui a été saisi.
 
 ### Autre méthode : avec Apache et phpMyAdmin (sans les .bat)
 
 1. Copier le dossier du projet dans `C:\wamp64\www\legrin`.
 2. Ouvrir `http://localhost/phpmyadmin`, créer une base `legrin` avec l'interclassement **utf8mb4_unicode_ci**.
-3. Dans cette base, onglet **Importer** : `backend/database/01_structure.sql`, puis `backend/database/02_donnees_demo.sql`.
+3. Dans cette base, onglet **Importer** : `backend/database/01_structure.sql`, puis `backend/database/02_donnees_demo.sql` (base de démonstration). Pour une vraie base, utiliser plutôt `installer-base.bat`, choix `2`, qui crée le premier compte administrateur.
 4. Ouvrir `http://localhost/legrin/`.
 
 Les fichiers `.htaccess` fournis font le travail d'Apache : ils redirigent `/api/...` vers `api/index.php` et interdisent l'accès direct aux dossiers `backend/`, `tests/` et `docs/`. Le module `mod_rewrite` doit être actif (il l'est par défaut dans WampServer).
 
 ---
 
-## 2. Comptes de démonstration
+## 2. Base de démonstration ou vraie base
+
+C'est **la base installée** qui décide du mode, pas un réglage à ne pas oublier :
+
+| | Base de démonstration (choix `1`) | Vraie base (choix `2`) |
+|---|---|---|
+| Données | Fictives (15 membres, activités, paiements…) | Vide |
+| Comptes | Ceux du tableau ci-dessous, mots de passe connus de tous | Un seul administrateur, à votre e-mail, mot de passe provisoire tiré au hasard |
+| Page de connexion | Comptes de démo affichés avec « Utiliser » | Rien d'affiché |
+| « Mot de passe oublié » | Le lien s'affiche à l'écran | Jamais à l'écran (sinon n'importe qui prendrait n'importe quel compte) |
+| Paiement Mobile Money par le membre | Simulé, validé tout de suite | Coupé : le membre paie le trésorier, qui enregistre le paiement |
+| Pour quoi | Soutenance, essais, montrer le site | Une vraie association |
+
+### Démarrer une vraie base
+
+1. `installer-base.bat`, choix `2`, puis taper **votre e-mail**. La fenêtre affiche un mot de passe provisoire (`Bienvenue` + 8 chiffres) : le noter.
+2. Se connecter avec cet e-mail et ce mot de passe. Un bandeau orange demande d'en choisir un nouveau : **Mon compte › Changer mon mot de passe**.
+3. **Chaque membre du bureau reçoit SON compte** : Membres › **Ajouter un membre**, choisir son poste (les droits conseillés se cochent tout seuls), enregistrer. Une fenêtre montre **une seule fois** son mot de passe provisoire : le lui transmettre (WhatsApp, en main propre). À sa première connexion, le site lui demande de le changer.
+4. **Mot de passe oublié** (pas encore d'e-mail réel) : dans la fiche du membre, **Nouveau mot de passe provisoire**. Pour un membre du bureau ou un administrateur : Administration › Comptes et droits › **Mot de passe**. Garde-fou : seul quelqu'un qui a le droit « Administration » peut le faire pour un membre du bureau, sinon une personne qui gère les membres pourrait prendre le compte du président.
+
+### Comptes de la base de démonstration
 
 | Profil | E-mail | Mot de passe | Droits |
 |---|---|---|---|
@@ -45,7 +67,7 @@ Les fichiers `.htaccess` fournis font le travail d'Apache : ils redirigent `/api
 | Simple membre | `membre@club.ci` | `membre123` | espace membre seulement |
 | Administrateur technique | `admin@club.ci` | `admin123` | tout, sans cotisation |
 
-Les autres membres fictifs ont le mot de passe `passe1234`. Tant que `MODE_DEMO=1` (réglage par défaut), la page de connexion affiche ces comptes avec un bouton « Utiliser ».
+Les autres membres fictifs ont le mot de passe `passe1234`. Ces comptes n'existent **que** dans la base de démonstration : ils sont écrits dans ce document public, il ne faut donc jamais y mettre de vraies données.
 
 ---
 
@@ -57,9 +79,9 @@ Une association étudiante n'a pas encore de compte d'envoi d'e-mails ni de cont
 |---|---|---|
 | E-mails (invitation, mot de passe oublié, relances, réponses au formulaire de contact) | Le message complet est enregistré au lieu d'être envoyé | phpMyAdmin › base `legrin` › table `envois_simules` |
 | SMS (relances) | Idem | table `envois_simules` (canal `sms`) |
-| Paiement Mobile Money | Validé immédiatement, reçu créé avec un vrai numéro (`REC-2026-0012`…) | Espace membre › Cotisations, et table `paiements` |
-| Lien « mot de passe oublié » | Affiché à l'écran en plus de l'e-mail simulé | Page « Mot de passe oublié » |
-| Mot de passe provisoire d'un membre ajouté par le bureau | Affiché au bureau dans une fenêtre | Administration › Membres › Ajouter |
+| Paiement Mobile Money (base de démo seulement) | Validé immédiatement, reçu créé avec un vrai numéro (`REC-2026-0012`…) | Espace membre › Cotisations, et table `paiements` |
+| Lien « mot de passe oublié » (base de démo seulement) | Affiché à l'écran en plus de l'e-mail simulé | Page « Mot de passe oublié » |
+| Mot de passe provisoire d'un membre ajouté par le bureau | Montré une seule fois au bureau, qui le transmet | Membres › Ajouter un membre |
 
 Pour passer au réel plus tard : remplacer le contenu des fonctions `envoyer_courriel()` et `envoyer_sms()` dans `backend/metier/notifications.php` (par exemple avec l'API de Brevo), et la route `POST /moi/paiements` dans `backend/routes/finances.php` par un agrégateur (CinetPay, PayDunya, FedaPay). Aucune page du site n'est à modifier.
 
@@ -141,7 +163,6 @@ Sans fichier `.env`, les réglages par défaut conviennent à WampServer (utilis
 | Réglage | Rôle |
 |---|---|
 | `DB_HOTE`, `DB_PORT`, `DB_NOM`, `DB_UTILISATEUR`, `DB_MOT_DE_PASSE` | Connexion à MySQL |
-| `MODE_DEMO` | `1` : comptes de démo affichés, paiements et liens simulés affichés. **`0` dès qu'il y a de vrais membres** |
 | `MODE_DEBUG` | `1` : détail des erreurs PHP dans les réponses (pour corriger un bug sur le PC). Jamais en ligne |
 | `DUREE_SESSION_HEURES` | Durée d'une connexion (168 = 7 jours) |
 | `URL_SITE` | Adresse publique du site, écrite dans les liens des e-mails |
@@ -153,11 +174,11 @@ Sans fichier `.env`, les réglages par défaut conviennent à WampServer (utilis
 
 Il faut un hébergeur qui propose **PHP 8 et MySQL** (GitHub Pages ne fait pas tourner PHP). Étapes :
 
-1. Créer une base MySQL chez l'hébergeur, puis importer `01_structure.sql` (et `02_donnees_demo.sql` seulement pour une démonstration).
+1. Créer une base MySQL chez l'hébergeur. Démonstration : importer `01_structure.sql` puis `02_donnees_demo.sql`. Vraie association : `php backend/outils/installer.php --vide` (jamais les données de démo, dont les mots de passe sont publics).
 2. Envoyer tous les fichiers du projet (sauf `tests/` et `docs/`, inutiles en ligne).
-3. Créer `backend/.env` sur le serveur avec les identifiants de la base, `MODE_DEMO=0` et `URL_SITE=https://...`.
+3. Créer `backend/.env` sur le serveur avec les identifiants de la base et `URL_SITE=https://...`.
 4. Vérifier que le dossier `uploads/` et ses sous-dossiers sont modifiables par PHP.
-5. Base vide sans données fictives : `php backend/outils/installer.php --vide` crée un seul compte administrateur (`admin@association.ci`) et affiche son mot de passe provisoire, à changer dès la première connexion.
+5. Se connecter avec le compte administrateur créé, changer son mot de passe, puis créer les comptes du bureau (section 2).
 
 **Sauvegardes** : Administration › Sauvegardes enregistre toute la base dans un fichier JSON (les 10 dernières sont gardées dans `backend/stockage/sauvegardes/`). Les photos et documents du dossier `uploads/` n'y sont **pas** : les copier à part.
 

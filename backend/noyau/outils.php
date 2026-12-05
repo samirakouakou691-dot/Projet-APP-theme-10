@@ -212,14 +212,30 @@ function parametres(bool $relire = false): array
 {
     static $p = null;
     if ($p === null || $relire) {
-        $p = ligne('SELECT nom, sigle, slogan, mission, devise, annee, email, telephone, adresse, date_creation, logo FROM parametres WHERE id = 1')
+        $p = ligne('SELECT nom, sigle, slogan, mission, devise, annee, email, telephone, adresse, date_creation, logo, mode_demo FROM parametres WHERE id = 1')
             ?? ['nom' => 'Le Grin', 'sigle' => '', 'slogan' => '', 'mission' => '', 'devise' => 'FCFA', 'annee' => '',
-                'email' => '', 'telephone' => '', 'adresse' => '', 'date_creation' => null, 'logo' => null];
+                'email' => '', 'telephone' => '', 'adresse' => '', 'date_creation' => null, 'logo' => null, 'mode_demo' => 0];
         $p['mission'] = $p['mission'] ?? '';
-        // Indique au frontend que le serveur est en démonstration (comptes de démo, paiements simulés)
-        $p['mode_demo'] = config_vrai('MODE_DEMO');
+        // Base de démonstration (installée avec les données fictives) ou vraie base (installée vide)
+        $p['mode_demo'] = (bool) $p['mode_demo'];
     }
     return $p;
+}
+
+/**
+ * Vrai si la base est une base de DÉMONSTRATION (installée avec 02_donnees_demo.sql).
+ * Dans ce cas seulement : comptes de démo sur la page de connexion, lien « mot de passe
+ * oublié » affiché à l'écran, paiement Mobile Money simulé.
+ */
+function mode_demo(): bool
+{
+    return parametres()['mode_demo'];
+}
+
+/** Mot de passe provisoire donné par le bureau (à transmettre au membre, qui le changera). */
+function mot_de_passe_provisoire(): string
+{
+    return 'Bienvenue' . random_int(10000000, 99999999);
 }
 
 /** Monnaie de l'association (FCFA par défaut). */

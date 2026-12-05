@@ -40,6 +40,11 @@ route('GET', '/moi/paiements', function (array $req) {
  */
 route('POST', '/moi/paiements', function (array $req) {
     $x = exiger_membre($req);
+    if (!mode_demo()) {
+        // Vraie base : sans agrégateur (CinetPay, FedaPay...), un paiement « simulé » permettrait
+        // à un membre de se déclarer payé sans payer. Le trésorier enregistre donc les paiements.
+        erreur(409, 'Le paiement en ligne n’est pas encore activé. Payez auprès du trésorier : il enregistrera votre paiement et votre reçu apparaîtra ici.');
+    }
     $d = $req['donnees'];
     $cot = trouver_cotisation($d['cotisation_id'] ?? null);
     $f = fin_charger();

@@ -64,7 +64,7 @@ route('PUT', '/profil/mot-de-passe', function (array $req) {
         'ancien'  => !password_verify($ancien, $x['mot_de_passe']) ? 'Mot de passe actuel incorrect.' : '',
         'nouveau' => $erreurNouveau !== '' ? $erreurNouveau : ($nouveau === $ancien ? 'Choisissez un mot de passe différent de l’actuel.' : ''),
     ]);
-    sql('UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?', [hacher_mot_de_passe($nouveau), $x['id']]);
+    sql('UPDATE utilisateurs SET mot_de_passe = ?, mot_de_passe_provisoire = 0 WHERE id = ?', [hacher_mot_de_passe($nouveau), $x['id']]);
     fermer_sessions((int) $x['id'], $req['jeton']);                  // les AUTRES appareils sont déconnectés
     journaliser($req, 'Mot de passe modifié');
     return ['message' => 'Mot de passe modifié.'];

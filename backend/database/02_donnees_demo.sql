@@ -23,11 +23,11 @@ SET NAMES utf8mb4;
 -- ---------------------------------------------------------------------
 -- Paramètres de l'association
 -- ---------------------------------------------------------------------
-INSERT INTO parametres (id, nom, sigle, slogan, mission, devise, annee, email, telephone, adresse, date_creation, logo) VALUES
+INSERT INTO parametres (id, nom, sigle, slogan, mission, devise, annee, email, telephone, adresse, date_creation, logo, mode_demo) VALUES
 (1, 'Le Grin', 'LG', 'On est ensemble',
  'Rassembler les étudiants autour d’activités culturelles, sportives et solidaires, encourager l’entraide et préparer chacun à s’engager dans la vie associative.',
  'FCFA', '2026-2027', 'contact@legrin.ci', '+225 07 00 00 00 00',
- 'Campus universitaire, Yamoussoukro, Côte d’Ivoire', '2021-10-01', NULL);
+ 'Campus universitaire, Yamoussoukro, Côte d’Ivoire', '2021-10-01', NULL, 1);
 
 -- ---------------------------------------------------------------------
 -- Groupes et commissions

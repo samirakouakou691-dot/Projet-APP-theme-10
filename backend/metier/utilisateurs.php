@@ -89,6 +89,8 @@ function rep_utilisateur(array $x): array
         'photo'         => $x['photo'],
         'motivation'    => $x['motivation'] ?? '',
         'preferences'   => $x['preferences'],
+        // vrai tant que la personne garde le mot de passe donné par le bureau
+        'mot_de_passe_provisoire' => (bool) ($x['mot_de_passe_provisoire'] ?? false),
     ];
 }
 

@@ -46,6 +46,7 @@ route('POST', '/comptes', function (array $req) {
             'email'         => $email,
             'telephone'     => texte($d['telephone'] ?? '', 30),
             'mot_de_passe'  => hacher_mot_de_passe($d['mot_de_passe']),
+            'mot_de_passe_provisoire' => 1,                       // choisi par un autre : à changer
             'role'          => 'admin',
             'poste'         => null,
             'statut'        => 'actif',
@@ -59,6 +60,12 @@ route('POST', '/comptes', function (array $req) {
     $x = charger_utilisateur($id);
     journaliser($req, 'Compte administrateur créé : ' . nom_complet($x));
     return rep_utilisateur($x);
+});
+
+/* POST /comptes/:id/mot-de-passe -> nouveau mot de passe provisoire (comptes admin et bureau) */
+route('POST', '/comptes/:id/mot-de-passe', function (array $req) {
+    $moi = exiger($req, 'administration');
+    return nouveau_mot_de_passe_provisoire($req, $moi, trouver_utilisateur($req['params']['id'], 'Compte'));
 });
 
 /* PUT /comptes/:id/permissions { permissions } */

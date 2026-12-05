@@ -109,6 +109,9 @@ LG.pages.membre = LG.pages.membre || {};
         else if (d.nouveau !== d.confirmation) erreurs.confirmation = 'Les deux mots de passe sont différents.';
         if (Object.keys(erreurs).length) { u.afficherErreurs(form, erreurs); return; }
         await LG.api.profil.motDePasse({ ancien: d.ancien, nouveau: d.nouveau });
+        var x = LG.session.utilisateur();             // le bandeau « mot de passe provisoire » disparaît
+        x.mot_de_passe_provisoire = false;
+        LG.session.majUtilisateur(x);
         form.reset();
         ui.toast('Mot de passe modifié.');
       }

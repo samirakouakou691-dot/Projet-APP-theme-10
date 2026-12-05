@@ -1143,6 +1143,25 @@ LG.mockServeur = (function () {
     journaliser(req, 'Compte administrateur créé : ' + nom(x));
     return repUtilisateur(x);
   });
+  // Nouveau mot de passe provisoire (mêmes garde-fous que le vrai backend)
+  function nouveauProvisoire(req, moi, x) {
+    if (x.id === moi.id) erreur(409, 'Pour votre propre compte, utilisez Mon profil › Sécurité.');
+    if ((x.role === 'admin' || x.permissions.length) && !aPerm(moi, 'administration')) erreur(403, 'Seul un administrateur peut réinitialiser le mot de passe d’un membre du bureau.');
+    var temporaire = 'Bienvenue' + Math.floor(10000000 + Math.random() * 90000000);
+    x.mot_de_passe = temporaire;
+    journaliser(req, 'Nouveau mot de passe provisoire : ' + nom(x));
+    return { message: 'Nouveau mot de passe provisoire créé.', mot_de_passe_temporaire: temporaire };
+  }
+  route('POST', '/membres/:id/mot-de-passe', function (req) {
+    var moi = exiger(req, 'membres');
+    var x = trouver(db.utilisateurs, req.params.id, 'Membre');
+    if (x.role !== 'membre') erreur(403, 'Les comptes administrateurs se gèrent dans Administration.');
+    return nouveauProvisoire(req, moi, x);
+  });
+  route('POST', '/comptes/:id/mot-de-passe', function (req) {
+    var moi = exiger(req, 'administration');
+    return nouveauProvisoire(req, moi, trouver(db.utilisateurs, req.params.id, 'Compte'));
+  });
   route('PUT', '/comptes/:id/permissions', function (req) {
     var moi = exiger(req, 'administration');
     var x = trouver(db.utilisateurs, req.params.id, 'Compte');

@@ -223,7 +223,7 @@ const date = (n) => { const d = new Date(Date.now() + n * 864e5); return d.getFu
   ok(r.statut === 200 && r.corps.numero === 'ADH-0015' && r.corps.date_adhesion === date(0), 'Membres : adhésion validée, numéro ADH-0015 attribué', r.corps);
   ok((await post('/auth/connexion', { email: 'awa@club.ci', mot_de_passe: 'passe1234' })).statut === 200, 'Membres : le membre validé peut se connecter');
   r = await post('/membres', { nom: 'Brou', prenoms: 'Paul', email: 'paul.brou@club.ci', telephone: '0505050505', poste: 'Membre', groupes: [2, 99], permissions: ['finances'] }, koffi);
-  ok(r.statut === 200 && r.corps.numero === 'ADH-0016' && /^Bienvenue\d{6}$/.test(r.corps.mot_de_passe_temporaire) && r.corps.permissions.length === 0 && r.corps.groupes.join() === '2', 'Membres : ajout direct (numéro, mot de passe provisoire, droits ignorés sans « administration »)', r.corps);
+  ok(r.statut === 200 && r.corps.numero === 'ADH-0016' && /^Bienvenue\d{8}$/.test(r.corps.mot_de_passe_temporaire) && r.corps.permissions.length === 0 && r.corps.groupes.join() === '2', 'Membres : ajout direct (numéro, mot de passe provisoire, droits ignorés sans « administration »)', r.corps);
   const paul = r.corps;
   const jetonPaul = await connexion('paul.brou@club.ci', paul.mot_de_passe_temporaire);
   ok(!!jetonPaul, 'Membres : connexion avec le mot de passe provisoire');
@@ -425,6 +425,45 @@ const date = (n) => { const d = new Date(Date.now() + n * 864e5); return d.getFu
     ok((await fetch(SITE + chemin)).status === 404, 'Sécurité : ' + chemin + ' n’est pas accessible');
   }
   ok((await fetch(SITE + 'api/route-inconnue')).status === 404, 'API : route inconnue = 404');
+
+  /* ---------------- 17. VRAIE base (installée vide, sans comptes de démo) ---------------- */
+  const sortieInstall = execFileSync('php', [path.join(RACINE, 'backend/outils/installer.php'), '--vide', '--email=president@exemple.ci'], { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+  const mdpChef = (sortieInstall.match(/Mot de passe provisoire : (\S+)/) || [])[1];
+  ok(!!mdpChef, 'Vraie base : installée, mot de passe provisoire du premier administrateur affiché');
+  r = await get('/public/parametres');
+  ok(r.corps.mode_demo === false && r.corps.nom === 'Le Grin', 'Vraie base : pas en mode démonstration', r.corps);
+  ok((await post('/auth/connexion', { email: 'admin@club.ci', mot_de_passe: 'admin123' })).statut === 401, 'Vraie base : les comptes de démo n’existent pas');
+  r = await post('/auth/connexion', { email: 'president@exemple.ci', mot_de_passe: mdpChef });
+  ok(r.statut === 200 && r.corps.utilisateur.mot_de_passe_provisoire === true, 'Vraie base : le premier administrateur se connecte, mot de passe marqué provisoire', r.corps);
+  const chef = r.corps.jeton, idChef = r.corps.utilisateur.id;
+  r = await put('/profil/mot-de-passe', { ancien: mdpChef, nouveau: 'MonVraiMotDePasse1' }, chef);
+  ok(r.statut === 200 && (await get('/auth/moi', chef)).corps.mot_de_passe_provisoire === false, 'Vraie base : après changement, le mot de passe n’est plus provisoire');
+  // Chaque membre du bureau reçoit SON compte
+  r = await post('/membres', { nom: 'Koné', prenoms: 'Awa', email: 'secretaire@exemple.ci', telephone: '0701020304', poste: 'Secrétaire général(e)', groupes: [], permissions: ['membres'] }, chef);
+  ok(r.statut === 200 && /^Bienvenue\d{8}$/.test(r.corps.mot_de_passe_temporaire) && r.corps.permissions.join() === 'membres' && r.corps.mot_de_passe_provisoire === true,
+    'Vraie base : compte de la secrétaire créé, mot de passe provisoire montré au bureau', r.corps);
+  const secretaire = await connexion('secretaire@exemple.ci', r.corps.mot_de_passe_temporaire);
+  r = await post('/membres', { nom: 'Yao', prenoms: 'Paul', email: 'tresorier@exemple.ci', telephone: '0701020305', poste: 'Trésorier(ère)', groupes: [], permissions: ['finances'] }, chef);
+  const idTresorier = r.corps.id;
+  r = await post('/membres', { nom: 'Kouassi', prenoms: 'Jean', email: 'jean@exemple.ci', telephone: '0701020306', groupes: [], permissions: [] }, secretaire);
+  const idJean = r.corps.id;
+  const jean = await connexion('jean@exemple.ci', r.corps.mot_de_passe_temporaire);
+  // Mot de passe oublié sans e-mail : le bureau donne un nouveau mot de passe provisoire, avec garde-fous
+  ok((await post('/membres/' + idTresorier + '/mot-de-passe', undefined, secretaire)).statut === 403, 'Garde-fou : la secrétaire ne peut pas prendre le compte du trésorier (403)');
+  ok((await post('/comptes/' + idChef + '/mot-de-passe', undefined, chef)).statut === 409, 'Garde-fou : pas de mot de passe provisoire pour soi-même (409)');
+  r = await post('/membres/' + idJean + '/mot-de-passe', undefined, secretaire);
+  const mdpJean = r.corps.mot_de_passe_temporaire;
+  ok(r.statut === 200 && /^Bienvenue\d{8}$/.test(mdpJean || ''), 'Vraie base : la secrétaire donne un nouveau mot de passe provisoire à un membre', r.corps);
+  ok((await get('/auth/moi', jean)).statut === 401, 'Vraie base : les appareils du membre sont déconnectés');
+  const jean2 = await connexion('jean@exemple.ci', mdpJean);
+  ok(true, 'Vraie base : connexion avec le nouveau mot de passe provisoire');
+  ok((await post('/comptes/' + idTresorier + '/mot-de-passe', undefined, chef)).statut === 200, 'Vraie base : l’administrateur réinitialise le compte du trésorier');
+  r = await post('/auth/mot-de-passe-oublie', { email: 'jean@exemple.ci' });
+  ok(r.statut === 200 && !('lien_demo' in r.corps) && /bureau/.test(r.corps.message), 'Vraie base : « mot de passe oublié » n’affiche jamais le lien à l’écran', r.corps);
+  // Paiement en ligne coupé : un membre ne peut pas se déclarer payé
+  r = await post('/cotisations', { libelle: 'Cotisation annuelle', montant: 5000, echeance: date(30), periode: '2026-2027', activite_id: null }, chef);
+  r = await post('/moi/paiements', { cotisation_id: r.corps.id, montant: 5000, operateur: 'Orange Money', telephone: '0701020306' }, jean2);
+  ok(r.statut === 409 && /trésorier/.test(r.corps.message), 'Vraie base : paiement en ligne refusé, le trésorier enregistre (409)', r.corps);
 
   console.log(resultats.join('\n'));
   console.log('\n' + (resultats.length - echecs) + ' vérifications réussies sur ' + resultats.length + '.');

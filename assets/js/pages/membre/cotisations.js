@@ -17,6 +17,14 @@ LG.pages.membre = LG.pages.membre || {};
 
   // Fenêtre de paiement Mobile Money
   function ouvrirPaiement(c, ctx) {
+    // Vraie base : le paiement en ligne n'est pas encore branché, le trésorier enregistre les paiements
+    if (!u.modeDemo()) {
+      ui.modal({ titre: 'Payer : ' + c.libelle, taille: 's',
+        contenu: '<div class="receipt-row"><span>Reste à payer</span><b>' + esc(u.formatMontant(c.reste)) + '</b></div><div class="mt-2"></div>' +
+          ui.alerte('Le paiement en ligne n’est pas encore activé. Payez auprès du trésorier (espèces ou Mobile Money) : il enregistrera votre paiement et votre reçu apparaîtra ici.', 'info'),
+        pied: '<button type="button" class="btn btn-primary" data-modal-close>Compris</button>' });
+      return;
+    }
     var moi = LG.session.utilisateur();
     var operateurs = LG.constantes.OPERATEURS_MOBILE.map(function (o, i) {
       return '<label class="choice"><input type="radio" name="operateur" value="' + esc(o) + '"' + (i === 0 ? ' checked' : '') + '><span>' + ic('mobile') + esc(o) + '</span></label>';
@@ -68,7 +76,7 @@ LG.pages.membre = LG.pages.membre || {};
           '<div class="row-between text-small"><span>Payé : <b>' + esc(u.formatMontant(c.paye)) + '</b></span><span>Reste : <b>' + esc(u.formatMontant(c.reste)) + '</b></span></div>' +
           '<div class="row-between text-small text-muted"><span>' + ic('horloge', 'ico-sm') + ' Date limite : ' + esc(u.formatDate(c.echeance)) + '</span>' +
             (c.reste ? '<span class="' + (c.etat === 'en_retard' ? 'text-danger fw-600' : '') + '">' + esc(LG.commun.texteEcheance(c.echeance)) + '</span>' : '') + '</div>' +
-          (c.reste ? '<button type="button" class="btn ' + (c.etat === 'en_retard' ? 'btn-danger' : 'btn-accent') + ' btn-block" data-action="payer" data-id="' + c.id + '">' + ic('mobile') + 'Payer par Mobile Money</button>' : '') +
+          (c.reste ? '<button type="button" class="btn ' + (c.etat === 'en_retard' ? 'btn-danger' : 'btn-accent') + ' btn-block" data-action="payer" data-id="' + c.id + '">' + ic('mobile') + (u.modeDemo() ? 'Payer par Mobile Money' : 'Comment payer ?') + '</button>' : '') +
         '</article>';
       }).join('') + '</div>' : ui.carte('', ui.vide('Aucune cotisation ne vous concerne pour le moment.', 'portefeuille'));
 
