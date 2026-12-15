@@ -189,7 +189,13 @@ LG.pages = LG.pages || {};
     }
   };
 
-  
+  /* =================================================================
+     CONNEXION ET MOT DE PASSE
+     ================================================================= */
+  var COMPTES_DEMO = [
+   
+  ];
+
   var connexion = {
     titre: 'Connexion',
     rendu: function (ctx) {
