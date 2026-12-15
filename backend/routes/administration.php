@@ -1,9 +1,5 @@
 <?php
-/* =====================================================================
-   Le Grin · routes/administration.php
-   Routes réservées au droit « administration » : comptes et droits,
-   paramètres de l'association (nom, logo...), sauvegardes, journal.
-   ===================================================================== */
+
 declare(strict_types=1);
 
 /** Ligne du journal au format du frontend. */

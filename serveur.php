@@ -1,17 +1,4 @@
 <?php
-/* =====================================================================
-   Le Grin · serveur.php
-   Rôle : « aiguilleur » du serveur intégré de PHP, utilisé par
-   lancer-site.bat :   php -S 0.0.0.0:8080 serveur.php
-   - les adresses /api/... sont envoyées au backend (api/index.php) ;
-   - les dossiers privés (backend, tests, docs, .git) sont refusés ;
-   - tout le reste (pages HTML, CSS, JS, images) est servi tel quel.
-   Le site et l'API ont ainsi la MÊME adresse : pas de problème de CORS,
-   et les photos envoyées s'affichent sans changer la sécurité (CSP).
-   ---------------------------------------------------------------------
-   Pour un vrai hébergement, on utilise Apache à la place : les fichiers
-   .htaccess jouent alors ce rôle (voir docs/BACKEND.md).
-   ===================================================================== */
 
 $chemin = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 

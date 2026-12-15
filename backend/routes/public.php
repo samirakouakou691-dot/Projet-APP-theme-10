@@ -1,10 +1,5 @@
 <?php
-/* =====================================================================
-   Le Grin · routes/public.php
-   Routes du site public (aucune connexion nécessaire) : paramètres,
-   page d'accueil, activités et annonces publiques, formulaire de
-   contact, vérification d'une carte de membre (QR code).
-   ===================================================================== */
+
 declare(strict_types=1);
 
 /** Annonce au format du frontend. */

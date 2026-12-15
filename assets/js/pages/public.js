@@ -1,9 +1,4 @@
-/* =====================================================================
-   Le Grin · pages/public.js
-   Rôle : pages du site public (index.html), accessibles sans compte.
-   #/accueil · #/activites · #/actualites · #/adherer · #/contact
-   #/connexion · #/mot-de-passe-oublie · #/reinitialiser · #/verifier
-   ===================================================================== */
+
 window.LG = window.LG || {};
 LG.pages = LG.pages || {};
 
@@ -194,15 +189,7 @@ LG.pages = LG.pages || {};
     }
   };
 
-  /* =================================================================
-     CONNEXION ET MOT DE PASSE
-     ================================================================= */
-  var COMPTES_DEMO = [
-    { libelle: 'Membre', email: 'membre@club.ci', mdp: 'membre123', detail: 'Aya, membre simple' },
-    { libelle: 'Trésorière (bureau)', email: 'mariam@club.ci', mdp: 'mariam123', detail: 'Espace membre + finances' },
-    { libelle: 'Administrateur', email: 'admin@club.ci', mdp: 'admin123', detail: 'Tous les droits' }
-  ];
-
+  
   var connexion = {
     titre: 'Connexion',
     rendu: function (ctx) {
